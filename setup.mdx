@@ -1,0 +1,576 @@
+---
+title: Developer Setup
+description: Install and run Sift locally for development and contributions
+---
+
+# Developer Setup
+
+This guide covers installing Sift on your local machine for development purposes. If you're a student looking to *use* Sift, see the [Quickstart](/quickstart) instead.
+
+## Prerequisites
+
+Before you begin, ensure you have:
+
+<CardGroup cols={2}>
+  <Card title="Node.js 20+" icon="node-js">
+    Download from [nodejs.org](https://nodejs.org)
+  </Card>
+  <Card title="Supabase Project" icon="database">
+    Free account at [supabase.com](https://supabase.com)
+  </Card>
+  <Card title="Anthropic API Key" icon="key">
+    Sign up at [console.anthropic.com](https://console.anthropic.com)
+  </Card>
+  <Card title="Clerk Account" icon="shield">
+    Create app at [clerk.com](https://clerk.com)
+  </Card>
+</CardGroup>
+
+<Note>
+**Why these services?**
+- **Supabase**: PostgreSQL database with real-time subscriptions and built-in auth
+- **Anthropic**: Claude Haiku powers transcript parsing (fast + cost-effective)
+- **Clerk**: Handles user authentication, OAuth, and session management
+</Note>
+
+## Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/yourusername/sift.git
+cd sift
+```
+
+## Step 2: Install Dependencies
+
+Sift uses a monorepo structure with separate client and server packages.
+
+```bash
+# Install root dependencies (concurrently for running both servers)
+npm install
+
+# Install client dependencies
+cd client
+npm install
+
+# Install server dependencies
+cd ../server
+npm install
+
+# Return to root
+cd ..
+```
+
+<Accordion title="Package Details">
+**Client** (`client/package.json`)
+- `next` 16.1.6 — React framework with App Router
+- `@clerk/nextjs` — Authentication provider
+- `@tanstack/react-query` — Data fetching and caching
+- `tailwindcss` v4 — Styling
+- `shadcn` — UI component library
+
+**Server** (`server/package.json`)
+- `express` — HTTP server
+- `@clerk/express` — Auth middleware
+- `@supabase/supabase-js` — Database client
+- `@anthropic-ai/sdk` — Claude API
+- `pdf-parse` — Transcript parsing
+- `multer` — File upload handling
+</Accordion>
+
+## Step 3: Configure Environment Variables
+
+### Client Environment
+
+Create `client/.env.local`:
+
+```bash client/.env.local
+NEXT_PUBLIC_API_URL=http://localhost:3001
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
+```
+
+<Steps>
+  <Step title="Get Clerk Keys">
+    1. Go to [dashboard.clerk.com](https://dashboard.clerk.com)
+    2. Create a new application (choose Next.js)
+    3. Copy your **Publishable Key** and **Secret Key**
+  </Step>
+  <Step title="Configure Clerk Redirect URLs">
+    In Clerk dashboard → **Paths**, set:
+    - Sign-in URL: `/sign-in`
+    - Sign-up URL: `/sign-up`
+    - After sign-in: `/`
+    - After sign-up: `/`
+  </Step>
+</Steps>
+
+### Server Environment
+
+Create `server/.env`:
+
+```bash server/.env
+PORT=3001
+FRONTEND_URL=http://localhost:3000
+
+# Supabase
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=eyJhbGci...
+
+# Anthropic (for transcript parsing)
+ANTHROPIC_API_KEY=sk-ant-...
+
+# Clerk (for auth validation)
+CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
+```
+
+<Accordion title="Where to Find These Values">
+**Supabase**:
+1. Go to [app.supabase.com](https://app.supabase.com)
+2. Select your project
+3. Navigate to **Settings** → **API**
+4. Copy **Project URL** and **anon public** key
+
+**Anthropic**:
+1. Go to [console.anthropic.com](https://console.anthropic.com)
+2. Navigate to **API Keys**
+3. Create a new key (starts with `sk-ant-`)
+
+<Warning>
+**Cost Warning**: Claude Haiku costs ~$0.001 per transcript parse. Budget accordingly if opening to many users.
+</Warning>
+
+**Clerk**:
+Same keys as client environment. The server uses these to validate JWTs from the frontend.
+</Accordion>
+
+## Step 4: Set Up Supabase Database
+
+Sift requires several tables for courses, professors, grades, and user data.
+
+### Option A: Manual Schema Creation
+
+<Steps>
+  <Step title="Open Supabase SQL Editor">
+    In your Supabase dashboard, go to **SQL Editor**
+  </Step>
+  <Step title="Create Core Tables">
+    Run the following schema:
+
+```sql Schema.sql
+-- Courses table
+CREATE TABLE courses (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  department TEXT NOT NULL,
+  number TEXT NOT NULL,
+  name TEXT NOT NULL,
+  credits INTEGER DEFAULT 3,
+  description TEXT,
+  prereqs JSONB DEFAULT '[]'::jsonb,  -- [["CSCE 121"], ["CSCE 206"]]
+  coreqs JSONB DEFAULT '[]'::jsonb,
+  semesters_offered TEXT[] DEFAULT '{}',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(department, number)
+);
+
+-- Professors table
+CREATE TABLE professors (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL UNIQUE,
+  department TEXT,
+  rmp_id TEXT,
+  rmp_rating DECIMAL(3,2),
+  rmp_difficulty DECIMAL(3,2),
+  rmp_would_take_again INTEGER,
+  rmp_tags TEXT[] DEFAULT '{}',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Grade distributions table
+CREATE TABLE grade_distributions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  course_id UUID REFERENCES courses(id) ON DELETE CASCADE,
+  professor_id UUID REFERENCES professors(id) ON DELETE SET NULL,
+  semester TEXT NOT NULL,
+  a_pct DECIMAL(5,4) DEFAULT 0,
+  b_pct DECIMAL(5,4) DEFAULT 0,
+  c_pct DECIMAL(5,4) DEFAULT 0,
+  d_pct DECIMAL(5,4) DEFAULT 0,
+  f_pct DECIMAL(5,4) DEFAULT 0,
+  q_pct DECIMAL(5,4) DEFAULT 0,
+  avg_gpa DECIMAL(3,2) DEFAULT 0,
+  enrollment INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Sections table (current semester offerings)
+CREATE TABLE sections (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  course_id UUID REFERENCES courses(id) ON DELETE CASCADE,
+  professor_id UUID REFERENCES professors(id) ON DELETE SET NULL,
+  semester TEXT NOT NULL,
+  time_slot TEXT,
+  days TEXT,
+  location TEXT,
+  capacity INTEGER,
+  enrolled INTEGER,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Degree plans table
+CREATE TABLE degree_plans (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  major TEXT NOT NULL,
+  catalog_year TEXT NOT NULL,
+  requirements JSONB NOT NULL,  -- Array of requirement objects
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(major, catalog_year)
+);
+
+-- User profiles table
+CREATE TABLE user_profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  clerk_id TEXT NOT NULL UNIQUE,
+  email TEXT NOT NULL,
+  major TEXT DEFAULT 'CS',
+  catalog_year TEXT DEFAULT '2024',
+  completed_courses TEXT[] DEFAULT '{}',
+  in_progress_courses TEXT[] DEFAULT '{}',
+  preferences JSONB DEFAULT '{}'::jsonb,
+  semester TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Indexes for performance
+CREATE INDEX idx_courses_dept ON courses(department);
+CREATE INDEX idx_grades_course ON grade_distributions(course_id);
+CREATE INDEX idx_sections_semester ON sections(semester);
+CREATE INDEX idx_user_clerk ON user_profiles(clerk_id);
+```
+  </Step>
+  <Step title="Enable Row Level Security (Optional)">
+    For production deployments, enable RLS:
+
+```sql
+ALTER TABLE user_profiles ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can only see their own profile"
+ON user_profiles FOR SELECT
+USING (clerk_id = current_setting('request.jwt.claims', true)::json->>'sub');
+
+CREATE POLICY "Users can update their own profile"
+ON user_profiles FOR UPDATE
+USING (clerk_id = current_setting('request.jwt.claims', true)::json->>'sub');
+```
+  </Step>
+</Steps>
+
+### Option B: Use Supabase Migrations
+
+If you have migration files in `supabase/migrations/`:
+
+```bash
+# Install Supabase CLI
+npm install -g supabase
+
+# Link to your project
+supabase link --project-ref your-project-ref
+
+# Run migrations
+supabase db push
+```
+
+## Step 5: Populate Database with Course Data
+
+Sift scrapes grade distributions from Anex and professor ratings from RateMyProfessors.
+
+```bash
+cd server
+npm run scrape
+```
+
+This script (`server/scripts/scrape.ts`) will:
+1. Fetch all CSCE courses from TAMU catalog
+2. Pull grade distributions from [anex.us](https://anex.us)
+3. Scrape RateMyProfessors for CS faculty
+4. Insert data into Supabase
+
+<Warning>
+**Rate Limiting**: The scraper respects rate limits. Initial population takes ~10-15 minutes. Subsequent updates are faster (only new data).
+</Warning>
+
+<Accordion title="Manual Data Entry (Alternative)">
+If you don't want to scrape, you can manually insert sample data:
+
+```sql
+INSERT INTO courses (department, number, name, credits, prereqs, semesters_offered)
+VALUES 
+  ('CSCE', '121', 'Introduction to Program Design and Concepts', 4, '[]', '{"Fall", "Spring"}'),
+  ('CSCE', '221', 'Data Structures and Algorithms', 4, '[["CSCE 121"]]', '{"Fall", "Spring"}'),
+  ('CSCE', '310', 'Database Systems', 3, '[["CSCE 221"]]', '{"Fall"}');
+
+INSERT INTO professors (name, department, rmp_rating, rmp_difficulty, rmp_would_take_again)
+VALUES
+  ('Dr. John Smith', 'CSCE', 4.2, 3.1, 85),
+  ('Dr. Jane Doe', 'CSCE', 3.8, 3.8, 72);
+```
+</Accordion>
+
+## Step 6: Run the Development Servers
+
+### Option A: Run Both Servers Simultaneously
+
+From the project root:
+
+```bash
+npm run dev
+```
+
+This uses `concurrently` to start:
+- **Client**: `http://localhost:3000` (Next.js)
+- **Server**: `http://localhost:3001` (Express API)
+
+### Option B: Run Servers Individually
+
+In separate terminal windows:
+
+```bash Terminal 1 (Client)
+cd client
+npm run dev
+```
+
+```bash Terminal 2 (Server)
+cd server
+npm run dev
+```
+
+<Check>
+You should see:
+- Client: `✓ Ready in 2.3s` at `http://localhost:3000`
+- Server: `Sift API running on port 3001`
+</Check>
+
+## Step 7: Verify Installation
+
+<Steps>
+  <Step title="Check Server Health">
+    ```bash
+    curl http://localhost:3001/health
+    ```
+    Expected response:
+    ```json
+    {"status":"ok","timestamp":"2026-03-14T12:34:56.789Z"}
+    ```
+  </Step>
+  <Step title="Open Client">
+    Navigate to `http://localhost:3000` in your browser
+  </Step>
+  <Step title="Sign Up">
+    Create a test account using Clerk's authentication flow
+  </Step>
+  <Step title="Upload a Test Transcript">
+    Use a sample TAMU transcript PDF to test the Claude parsing integration
+  </Step>
+  <Step title="Verify Recommendations">
+    You should see personalized course recommendations based on your test data
+  </Step>
+</Steps>
+
+## Project Structure
+
+```
+sift/
+├── client/                    # Next.js frontend
+│   ├── src/
+│   │   ├── app/              # App router pages
+│   │   │   ├── page.tsx      # Dashboard (main recommendations UI)
+│   │   │   ├── courses/      # Course catalog
+│   │   │   ├── professors/   # Professor directory
+│   │   │   ├── plan/         # Degree plan viewer
+│   │   │   ├── sign-in/      # Clerk auth pages
+│   │   │   └── sign-up/
+│   │   ├── components/       # React components
+│   │   │   ├── ui/           # shadcn primitives
+│   │   │   ├── course-card.tsx
+│   │   │   ├── transcript-upload.tsx
+│   │   │   ├── weight-controls.tsx
+│   │   │   └── degree-progress.tsx
+│   │   └── lib/
+│   │       ├── api.ts        # API client functions
+│   │       ├── queries.ts    # TanStack Query hooks
+│   │       └── types.ts      # Shared TypeScript interfaces
+│   ├── middleware.ts         # Clerk auth middleware
+│   └── package.json
+├── server/                    # Express API
+│   ├── src/
+│   │   ├── routes/           # API endpoints
+│   │   │   ├── recommendations.ts  # POST /api/recommendations
+│   │   │   ├── transcript.ts       # POST /api/transcript/parse
+│   │   │   ├── courses.ts          # Course CRUD
+│   │   │   ├── professors.ts       # Professor directory
+│   │   │   ├── degree-plan.ts      # Degree requirements
+│   │   │   └── user.ts             # User profile
+│   │   ├── services/
+│   │   │   └── scoring.ts    # Recommendation scoring algorithm
+│   │   ├── middleware/
+│   │   │   └── auth.ts       # Clerk JWT validation
+│   │   ├── db/
+│   │   │   └── supabase.ts   # Supabase client
+│   │   ├── types/
+│   │   │   └── index.ts      # Shared types
+│   │   └── index.ts          # Express app entry
+│   ├── scripts/
+│   │   └── scrape.ts         # Data scraper (Anex + RMP)
+│   └── package.json
+└── package.json               # Root scripts (runs both servers)
+```
+
+## Key Files Reference
+
+| File | Description |
+|------|-------------|
+| `client/src/app/page.tsx` | Main dashboard with course recommendations |
+| `client/src/lib/queries.ts` | TanStack Query hooks wrapping API calls |
+| `server/src/routes/recommendations.ts` | Core recommendation algorithm endpoint |
+| `server/src/services/scoring.ts` | Multi-factor scoring logic (GPA, professor, etc.) |
+| `server/src/routes/transcript.ts` | Claude AI transcript parser |
+| `server/src/middleware/auth.ts` | Clerk authentication middleware |
+
+## Common Issues
+
+<AccordionGroup>
+  <Accordion title="Error: Clerk keys not found">
+    Make sure you've set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` in both `client/.env.local` and `server/.env`.
+  </Accordion>
+  
+  <Accordion title="Error: Supabase connection failed">
+    1. Verify your `SUPABASE_URL` and `SUPABASE_ANON_KEY` are correct
+    2. Check that your Supabase project is active (free tier projects pause after 1 week of inactivity)
+    3. Ensure your IP isn't blocked in Supabase dashboard → **Settings** → **Database** → **Connection pooling**
+  </Accordion>
+  
+  <Accordion title="Transcript parsing returns empty array">
+    - Check that `ANTHROPIC_API_KEY` is set correctly
+    - Verify your API key has available credits at [console.anthropic.com](https://console.anthropic.com/settings/usage)
+    - Ensure the PDF is a valid TAMU transcript (not a scanned image)
+  </Accordion>
+  
+  <Accordion title="Recommendations are empty">
+    This usually means:
+    1. No course data in database → Run `npm run scrape`
+    2. All courses filtered out by prerequisites → Check your completed courses list
+    3. Selected semester has no offerings → Try a different semester
+  </Accordion>
+  
+  <Accordion title="CORS errors in browser">
+    Ensure `FRONTEND_URL` in `server/.env` matches your client URL (default: `http://localhost:3000`).
+  </Accordion>
+</AccordionGroup>
+
+## Development Workflow
+
+### Making Changes
+
+<Steps>
+  <Step title="Edit Code">
+    Both client and server have hot reload enabled. Save files and see changes instantly.
+  </Step>
+  <Step title="Test Locally">
+    Use the browser for frontend changes. For API changes, use:
+    ```bash
+    curl -X POST http://localhost:3001/api/recommendations \
+      -H "Content-Type: application/json" \
+      -d '{"major":"CS","completed_courses":["CSCE 121"],"preferences":{}}'
+    ```
+  </Step>
+  <Step title="Check Types">
+    Run TypeScript checks:
+    ```bash
+    cd client && npm run build  # Next.js build includes type checking
+    cd server && npm run build  # tsc type checking
+    ```
+  </Step>
+  <Step title="Commit Changes">
+    ```bash
+    git add .
+    git commit -m "feat: add new recommendation weight for workload"
+    git push
+    ```
+  </Step>
+</Steps>
+
+### Updating Course Data
+
+Re-run the scraper periodically to refresh grade distributions:
+
+```bash
+cd server
+npm run scrape
+```
+
+<Note>
+**Incremental Updates**: The scraper checks existing data and only updates changed courses to minimize API calls.
+</Note>
+
+## Production Deployment
+
+For production deployments:
+
+<CardGroup cols={2}>
+  <Card title="Frontend" icon="globe">
+    Deploy to **Vercel**:
+    ```bash
+    cd client
+    vercel deploy --prod
+    ```
+    Set environment variables in Vercel dashboard.
+  </Card>
+  <Card title="Backend" icon="server">
+    Deploy to **Fly.io** or **Railway**:
+    ```bash
+    cd server
+    npm run build
+    # Follow platform-specific deployment steps
+    ```
+  </Card>
+</CardGroup>
+
+<Warning>
+**Production Checklist**:
+- [ ] Set `NODE_ENV=production`
+- [ ] Use production Clerk keys (not `_test_`)
+- [ ] Enable Supabase RLS policies
+- [ ] Set up domain with HTTPS
+- [ ] Configure rate limiting for transcript uploads
+- [ ] Monitor Anthropic API usage and costs
+</Warning>
+
+## Contributing
+
+We welcome contributions! Areas for improvement:
+
+- **Additional data sources**: Integrate course syllabi, textbook costs, or seat availability
+- **More sophisticated scoring**: Add machine learning models for personalized recommendations
+- **Multi-major support**: Expand beyond CS/CE to other engineering degrees
+- **Mobile app**: React Native client for on-the-go planning
+- **Advisor tools**: Dashboard for academic advisors to view student progress
+
+See `CONTRIBUTING.md` for guidelines (if available).
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Architecture Deep-Dive" icon="diagram-project">
+    Learn how the scoring algorithm works and customize it for your needs
+  </Card>
+  <Card title="API Reference" icon="code">
+    Full documentation of all REST endpoints and request/response schemas
+  </Card>
+  <Card title="Database Schema" icon="database">
+    Detailed schema docs including relationships and indexes
+  </Card>
+  <Card title="Testing Guide" icon="flask">
+    Write tests for recommendation logic and transcript parsing
+  </Card>
+</CardGroup>

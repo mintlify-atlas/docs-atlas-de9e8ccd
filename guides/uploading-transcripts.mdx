@@ -1,0 +1,165 @@
+---
+title: "Uploading Transcripts"
+description: "Step-by-step guide to uploading and parsing your academic transcript in Sift"
+---
+
+## Overview
+
+Sift uses AI-powered transcript parsing to automatically extract your completed courses, grades, and credits from your official Texas A&M transcript PDF. This eliminates manual data entry and ensures accuracy when tracking your degree progress.
+
+<Note>
+Sift currently supports Texas A&M official transcript PDFs. Unofficial transcripts may work but could produce inconsistent results.
+</Note>
+
+## Upload Your Transcript
+
+<Steps>
+  <Step title="Access the upload interface">
+    From your dashboard, locate the **My Courses** section in the right sidebar. Click the **Upload Transcript** button to open the transcript upload sheet.
+    
+    You can also access this from the navigation menu if you haven't uploaded a transcript yet.
+  </Step>
+  
+  <Step title="Select your transcript PDF">
+    You can upload your transcript in two ways:
+    
+    - **Drag and drop**: Drag your transcript PDF file directly into the upload area
+    - **Browse files**: Click anywhere in the upload area or click the **Choose File** button to browse your computer
+    
+    <Tip>
+    Make sure your file is in PDF format. Other formats (.doc, .jpg, .png) are not currently supported.
+    </Tip>
+  </Step>
+  
+  <Step title="Wait for AI parsing">
+    Once you select a file, Sift automatically begins parsing your transcript using Claude AI. This process typically takes 5-15 seconds depending on the length of your transcript.
+    
+    During parsing, you'll see a loading spinner with the message "Parsing transcript... This may take a few seconds."
+    
+    The AI extracts:
+    - **Course codes** (e.g., CSCE 121, MATH 151)
+    - **Course names**
+    - **Credit hours**
+    - **Letter grades**
+  </Step>
+  
+  <Step title="Review extracted courses">
+    After parsing completes, Sift automatically categorizes your courses:
+    
+    - **Completed courses**: Any course with a passing grade (A, B, C, D, S, or P)
+    - **In-progress courses**: Courses marked with "IP" (In Progress) grade
+    - **Withdrawn courses**: Courses with "W" grade are excluded
+    
+    Your course lists and degree progress tracker update immediately with the imported data.
+  </Step>
+</Steps>
+
+## What Happens During Parsing
+
+When you upload a transcript, Sift performs these operations:
+
+1. **PDF Text Extraction**: Extracts text content from your PDF using AI-powered parsing
+2. **Course Identification**: Identifies course codes that match the TAMU format (DEPT NUMBER)
+3. **Grade Mapping**: Maps letter grades to completion status
+4. **Validation**: Checks extracted courses against the TAMU course catalog
+5. **Profile Update**: Updates your user profile with completed and in-progress courses
+
+<Warning>
+If parsing fails with an error, double-check that:
+- Your file is a valid PDF (not a scanned image)
+- The transcript is from Texas A&M University
+- The file isn't corrupted or password-protected
+</Warning>
+
+## Making Corrections
+
+If the AI misses courses or extracts incorrect data, you can manually edit your course list:
+
+<Steps>
+  <Step title="Open the course editor">
+    In the **My Courses** section, click the **Edit Courses** button next to **Upload Transcript**.
+  </Step>
+  
+  <Step title="Add missing courses">
+    Type course codes in the format `DEPT NUMBER` (e.g., `CSCE 314`) and press Enter to add them to your completed or in-progress list.
+    
+    The autocomplete dropdown will suggest matching courses as you type.
+  </Step>
+  
+  <Step title="Remove incorrect courses">
+    Click the × icon on any course chip to remove it from your profile.
+  </Step>
+  
+  <Step title="Save changes">
+    Click **Save Changes** to update your profile. Your recommendations and degree progress will refresh automatically.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="The parser didn't extract all my courses">
+    This can happen if:
+    - Course codes use non-standard formatting in your PDF
+    - Courses are from transfer credits with different naming conventions
+    - The PDF quality is low or contains scanning artifacts
+    
+    **Solution**: Use the **Edit Courses** button to manually add missing courses.
+  </Accordion>
+  
+  <Accordion title="I see 'Something went wrong while parsing your transcript'">
+    This error occurs when:
+    - The PDF file is corrupted or unreadable
+    - The server is temporarily unavailable
+    - The file is too large (>10MB)
+    
+    **Solution**: Try re-downloading your transcript from Howdy and uploading again. If the problem persists, use the manual course editor instead.
+  </Accordion>
+  
+  <Accordion title="Courses show incorrect grades or credits">
+    The AI extracts grades and credits but only stores course codes in your profile. Grade data from your transcript doesn't affect recommendations — Sift uses Anex grade distributions instead.
+    
+    **Solution**: No action needed unless the course code itself is wrong.
+  </Accordion>
+  
+  <Accordion title="Can I upload multiple times?">
+    Yes. Each new transcript upload **replaces** your entire course list with the newly extracted data.
+    
+    **Solution**: If you want to add courses incrementally, use the **Edit Courses** button instead of re-uploading.
+  </Accordion>
+</AccordionGroup>
+
+## Best Practices
+
+<Tip>
+**Before uploading:**
+- Download the most recent official transcript from [Howdy](https://howdy.tamu.edu)
+- Verify the PDF opens correctly on your computer
+- Check that all current semester courses are listed
+</Tip>
+
+<Tip>
+**After uploading:**
+- Review the extracted courses in the **Edit Courses** dialog
+- Verify your degree progress percentages match your expectations
+- Add any missing transfer credits or test credit (AP/IB) manually
+</Tip>
+
+## Next Steps
+
+Once your transcript is uploaded and verified:
+
+<CardGroup cols={2}>
+  <Card title="Customize Preferences" icon="sliders" href="/guides/customizing-preferences">
+    Adjust scoring weights to match your academic priorities
+  </Card>
+  <Card title="Plan Your Semester" icon="calendar" href="/guides/planning-semesters">
+    Use recommendations to build your course schedule
+  </Card>
+  <Card title="View Degree Progress" icon="graduation-cap" href="/features/degree-progress">
+    Track your path to graduation
+  </Card>
+  <Card title="Browse Courses" icon="magnifying-glass" href="/features/course-search">
+    Search the course catalog and view grade distributions
+  </Card>
+</CardGroup>

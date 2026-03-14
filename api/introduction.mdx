@@ -1,0 +1,199 @@
+---
+title: API Overview
+description: Learn about the Sift API architecture, response format, rate limiting, and error handling
+---
+
+## Introduction
+
+The Sift API is a RESTful API built with Express.js that provides endpoints for course recommendations, transcript parsing, user profile management, and Texas A&M course data access.
+
+All API responses follow a consistent format and include proper error handling. The API uses Clerk for authentication and includes rate limiting to ensure fair usage.
+
+## Base URL
+
+The API is accessible at:
+
+```
+https://api.sift.tamu.edu/api
+```
+
+For local development:
+
+```
+http://localhost:3001/api
+```
+
+## Response Format
+
+All API responses follow a standardized format with `data` and `error` fields:
+
+### Success Response
+
+```json
+{
+  "data": {
+    // Response data here
+  },
+  "error": null
+}
+```
+
+### Error Response
+
+```json
+{
+  "data": null,
+  "error": "Error message describing what went wrong"
+}
+```
+
+HTTP status codes indicate the result:
+- `200` - Success
+- `400` - Bad Request (invalid input)
+- `401` - Unauthorized (authentication required)
+- `404` - Not Found
+- `500` - Internal Server Error
+
+## Rate Limiting
+
+The API implements rate limiting using 15-minute windows to ensure fair usage:
+
+### General API Limit
+
+Most endpoints are limited to **300 requests per 15 minutes** per IP address.
+
+```bash
+curl https://api.sift.tamu.edu/api/courses
+# Returns headers:
+# RateLimit-Limit: 300
+# RateLimit-Remaining: 299
+# RateLimit-Reset: <timestamp>
+```
+
+When you exceed the limit, you'll receive a 429 status code:
+
+```json
+{
+  "data": null,
+  "error": "Too many requests, please try again later"
+}
+```
+
+### Transcript Upload Limit
+
+Transcript parsing endpoints have a stricter limit of **10 requests per 15 minutes** due to the expensive Claude API calls required for PDF processing.
+
+```bash
+curl -X POST https://api.sift.tamu.edu/api/transcript/parse \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -F "file=@transcript.pdf"
+```
+
+Exceeding this limit returns:
+
+```json
+{
+  "data": null,
+  "error": "Too many transcript uploads, please try again later"
+}
+```
+
+## Error Handling
+
+The API uses consistent error messages across all endpoints:
+
+| Error Message | Cause | Solution |
+|--------------|-------|----------|
+| `Authentication required` | Missing or invalid auth token | Include valid Clerk token in Authorization header |
+| `Invalid request body` | Request body failed validation | Check request body matches expected schema |
+| `Invalid ID format` | UUID parameter is malformed | Ensure ID is valid UUID v4 |
+| `Course not found` | Requested resource doesn't exist | Verify the resource ID is correct |
+| `Too many requests, please try again later` | Rate limit exceeded | Wait until rate limit window resets |
+| `Internal server error` | Unexpected server error | Check server logs or retry later |
+
+### Example Error Handling
+
+```javascript
+try {
+  const response = await fetch('https://api.sift.tamu.edu/api/courses/invalid-id');
+  const json = await response.json();
+  
+  if (json.error) {
+    console.error('API Error:', json.error);
+    // Handle specific errors
+    if (response.status === 400) {
+      console.log('Invalid request format');
+    } else if (response.status === 404) {
+      console.log('Course not found');
+    }
+  } else {
+    console.log('Course data:', json.data);
+  }
+} catch (error) {
+  console.error('Network error:', error);
+}
+```
+
+## CORS Configuration
+
+The API uses CORS to allow requests from authorized frontend origins. By default, the API accepts requests from:
+
+- Production: The configured `FRONTEND_URL` environment variable
+- Development: `http://localhost:3000`
+
+The API validates the origin on every request using the cors middleware (see `src/index.ts:20-25`).
+
+### CORS Headers
+
+Successful preflight requests return:
+
+```
+Access-Control-Allow-Origin: https://sift.tamu.edu
+Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS
+Access-Control-Allow-Headers: Content-Type, Authorization
+```
+
+## Security
+
+The API implements several security measures:
+
+- **Helmet.js**: Sets security-related HTTP headers (`src/index.ts:18`)
+- **Body Size Limits**: Request bodies are limited to 256KB (`src/index.ts:31`)
+- **File Upload Limits**: PDF uploads are limited to 2MB (`src/routes/transcript.ts:15`)
+- **Input Validation**: All endpoints validate input using Zod schemas
+- **SQL Injection Prevention**: Uses Supabase parameterized queries
+- **Magic Byte Validation**: PDF uploads are validated by checking magic bytes (`src/routes/transcript.ts:44`)
+
+## Health Check
+
+Use the health endpoint to verify API availability:
+
+```bash
+curl https://api.sift.tamu.edu/health
+```
+
+Response:
+
+```json
+{
+  "status": "ok",
+  "timestamp": "2026-03-14T12:00:00.000Z"
+}
+```
+
+This endpoint is not rate-limited and does not require authentication.
+
+## Request Body Size
+
+The API limits request body size to **256KB** for JSON payloads to prevent abuse. If you need to send larger data (like files), use the multipart/form-data upload endpoints which have separate limits.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/api/authentication">
+    Learn how to authenticate API requests with Clerk
+  </Card>
+  <Card title="Endpoints" icon="code" href="/api/courses">
+    Explore all available API endpoints
+  </Card>
+</CardGroup>

@@ -1,0 +1,334 @@
+---
+title: "Planning Semesters"
+description: "Build your course schedule using personalized recommendations and degree progress tracking"
+---
+
+## Overview
+
+Sift helps you plan semesters by combining personalized course recommendations, prerequisite validation, degree progress tracking, and semester availability filters. This guide walks through building a semester plan that balances your academic goals with graduation requirements.
+
+## Select Your Semester
+
+<Steps>
+  <Step title="Open semester selector">
+    In the top navigation bar, locate the semester dropdown (displays current semester like "Fall 2025" or "Spring 2026").
+  </Step>
+  
+  <Step title="Choose target semester">
+    Click the dropdown and select the semester you're planning for:
+    - **Fall** (August - December)
+    - **Spring** (January - May)
+    - **Summer** (May - August)
+    
+    The year automatically advances based on the current date.
+  </Step>
+  
+  <Step title="View filtered recommendations">
+    Sift immediately updates to show only courses offered during your selected semester. Courses not available that semester won't appear in recommendations.
+  </Step>
+</Steps>
+
+<Tip>
+Sift automatically selects the next upcoming semester when you first sign in. For example, if it's currently March 2025, the default is "Fall 2025".
+</Tip>
+
+## Understanding Course Cards
+
+Each recommended course displays as a card with key planning information:
+
+<AccordionGroup>
+  <Accordion title="Course Header" icon="heading">
+    - **Course Code**: Department and number (e.g., CSCE 314)
+    - **Course Name**: Full title (e.g., "Programming Languages")
+    - **Credits**: Semester credit hours (typically 3 or 4)
+  </Accordion>
+  
+  <Accordion title="Composite Score" icon="chart-simple">
+    A numerical score (0-100) displayed prominently in the top-right corner. This represents how well the course matches your preferences based on your scoring weights.
+    
+    Higher scores = better matches for your goals.
+  </Accordion>
+  
+  <Accordion title="Professor Information" icon="user">
+    - **Name**: Course instructor
+    - **RMP Rating**: RateMyProfessors overall rating (1-5 scale)
+    - **Would Take Again**: Percentage of students who would retake with this prof
+  </Accordion>
+  
+  <Accordion title="Grade Distribution" icon="chart-bar">
+    - **Average GPA**: Historical avg GPA for this course-prof combination
+    - **A Rate**: Percentage of students who earned an A
+    - **Pass Rate**: Percentage who passed (C or better)
+  </Accordion>
+  
+  <Accordion title="Requirement Type Badge" icon="tag">
+    Color-coded badge indicating how the course fits your degree plan:
+    - **Amber**: Core requirement
+    - **Purple**: Capstone requirement
+    - **Blue**: Elective or supporting course
+  </Accordion>
+  
+  <Accordion title="Reasoning Text" icon="message">
+    A brief explanation of why this course is recommended, highlighting its strongest attributes (e.g., "avg GPA 3.45 (72% A rate) · Dr. Leyk: 4.8/5 RMP · core requirement").
+  </Accordion>
+</AccordionGroup>
+
+## Building Your Schedule
+
+<Steps>
+  <Step title="Review recommendations">
+    Browse the ranked course list on your dashboard. Courses at the top match your preferences best based on your scoring weights.
+    
+    Use the search bar to filter by:
+    - Course code (e.g., "CSCE 314")
+    - Course name keywords (e.g., "databases")
+    - Professor name (e.g., "Leyk")
+  </Step>
+  
+  <Step title="Check prerequisites">
+    Sift automatically filters out courses with unmet prerequisites. **If a course appears in your recommendations, you're eligible to take it.**
+    
+    To verify prerequisites:
+    - Click on a course card to view its full details page
+    - Scroll to the **Prerequisites** section
+    - Verify your completed courses satisfy all requirements
+  </Step>
+  
+  <Step title="Consider course load">
+    Plan for a sustainable workload:
+    - **12 credits**: Minimum full-time enrollment (typically 4 courses)
+    - **15 credits**: Standard load (5 courses)
+    - **18+ credits**: Heavy load requiring strong time management
+    
+    Check credit hours in the course card header.
+  </Step>
+  
+  <Step title="Balance difficulty">
+    Mix challenging core courses with easier electives:
+    
+    - Look at **average GPA** and **difficulty ratings** on course cards
+    - Avoid stacking multiple low-GPA courses in one semester
+    - Pair difficult major courses (CSCE 312, 314) with easier gen-eds
+    
+    <Warning>
+    Taking 4-5 difficult courses simultaneously can lead to burnout. Aim for 2-3 challenging courses max per semester.
+    </Warning>
+  </Step>
+  
+  <Step title="Prioritize requirements">
+    If you've set **Requirement Weight** high, core courses appear first. Focus on these if you're behind on degree requirements.
+    
+    Check your **Degree Progress** panel (sidebar) to see:
+    - Overall completion percentage
+    - Which requirement categories need attention
+    - How many credits remain in each category
+  </Step>
+  
+  <Step title="Track as in-progress">
+    Once you've enrolled in courses, add them to your profile:
+    
+    1. Click **Edit Courses** in the sidebar
+    2. Add course codes to the **In Progress** section
+    3. Save changes
+    
+    This updates your degree progress and prevents these courses from appearing in future recommendations.
+  </Step>
+</Steps>
+
+## Using Degree Progress
+
+The **Degree Progress** panel in the sidebar shows your path to graduation:
+
+### Overall Progress Bar
+- **Percentage complete**: Total credits completed ÷ total credits required
+- **Credits completed**: Green progress bar
+- **Credits in progress**: Amber striped section
+- **Credits remaining**: Gray unfilled area
+
+### Category Breakdowns
+Each degree requirement category shows:
+- **Category name** (e.g., "CS Core", "Mathematics", "CSCE Electives")
+- **Progress bar** (colored by category type)
+- **Credits completed/needed** (e.g., "9/12 cr")
+- **Completed courses** (green chips)
+- **In-progress courses** (amber chips)
+- **Remaining courses** (gray chips)
+
+<Tip>
+Focus on categories with low completion percentages when planning your semester. These represent gaps in your degree plan.
+</Tip>
+
+## Filtering Strategies
+
+Use the search bar and semester selector together for targeted planning:
+
+<AccordionGroup>
+  <Accordion title="Find specific course tracks">
+    Search for course prefixes to plan track sequences:
+    - Search "CSCE 4" to see 400-level electives
+    - Search "MATH" to view remaining math requirements
+    - Search "CSCE 31" to plan your 310-315-314 sequence
+  </Accordion>
+  
+  <Accordion title="Target popular professors">
+    Search by professor name if you know who teaches well:
+    - Search "Leyk" to take courses with Dr. Leyk
+    - Search "Lupoli" for software engineering courses
+    - Combine with semester filter to find specific sections
+  </Accordion>
+  
+  <Accordion title="Plan by semester pattern">
+    Some courses are only offered certain semesters:
+    - **Fall only**: CSCE 310, CSCE 312
+    - **Spring only**: CSCE 315, CSCE 420
+    - **Both semesters**: CSCE 221, CSCE 314
+    
+    Use semester selector to verify availability.
+  </Accordion>
+  
+  <Accordion title="Search by topic">
+    Find courses by subject matter:
+    - Search "database" → CSCE 608, CSCE 315
+    - Search "security" → CSCE 465, CSCE 667
+    - Search "AI" or "machine" → CSCE 421, CSCE 633
+  </Accordion>
+</AccordionGroup>
+
+## Common Planning Scenarios
+
+### Scenario 1: Freshman Planning First Major Courses
+**Goal**: Complete foundational CS courses
+
+**Strategy**:
+1. Set **Requirement Weight** to 40%+ to prioritize core courses
+2. Select "Fall 2025" semester
+3. Look for CSCE 121, CSCE 221 in recommendations
+4. Pair with MATH 151/152 if not yet complete
+5. Add ENGR 102 or ENGL 104 to balance difficulty
+
+---
+
+### Scenario 2: Junior Completing Track Electives
+**Goal**: Finish 3 required track electives before senior year
+
+**Strategy**:
+1. Check **Degree Progress** sidebar → scroll to "CS Track Electives"
+2. Note which tracks need credits (Systems, Software, Intelligence)
+3. Search "CSCE 4" to filter 400-level electives
+4. Select courses from needed tracks
+5. Set **Professor Weight** high to get best instructors
+
+---
+
+### Scenario 3: Senior Finishing Last Requirements
+**Goal**: Graduate on time by completing remaining requirements
+
+**Strategy**:
+1. Set **Requirement Weight** to maximum (50%)
+2. Review **Degree Progress** for incomplete categories
+3. Prioritize core requirements over electives
+4. Check **Credits remaining** stat in top bar
+5. Plan to hit exactly 0 credits remaining by final semester
+
+---
+
+### Scenario 4: Planning Around Work Schedule
+**Goal**: Take easier courses while working part-time
+
+**Strategy**:
+1. Set **GPA Weight** to 35%+ and **Difficulty Weight** to 30%+
+2. Filter for gen-ed electives with high avg GPAs
+3. Avoid stacking multiple lab courses (CSCE 313, 312)
+4. Take 12 credits (minimum full-time) instead of 15
+5. Choose professors with high "Would Take Again" percentages
+
+## Checking Schedule Conflicts
+
+<Warning>
+Sift does **not** currently check for schedule time conflicts. You must verify section times manually in Howdy when registering.
+</Warning>
+
+To avoid conflicts:
+1. Note the **Section** info on course cards (when available)
+2. Cross-reference section times in Howdy course catalog
+3. Use a calendar tool to visualize time conflicts
+4. Leave time blocks open for study, work, and commuting
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Plan ahead" icon="calendar-days">
+    Map out 2-3 semesters in advance to ensure courses are offered when you need them and prerequisites line up correctly.
+  </Card>
+  
+  <Card title="Balance your load" icon="scale-balanced">
+    Mix challenging major courses with easier gen-eds. Check historical avg GPAs to gauge difficulty.
+  </Card>
+  
+  <Card title="Track in-progress" icon="list-check">
+    Always add currently enrolled courses to your "In Progress" list so they don't clutter future recommendations.
+  </Card>
+  
+  <Card title="Verify prerequisites" icon="link">
+    Even though Sift filters by prerequisites, double-check requirements in the official course catalog before registering.
+  </Card>
+  
+  <Card title="Use degree progress" icon="chart-line">
+    Regularly check your progress percentages to catch gaps in requirements early before they delay graduation.
+  </Card>
+  
+  <Card title="Adjust weights seasonally" icon="sliders">
+    Increase difficulty penalty in heavy semesters. Increase requirement weight as graduation approaches.
+  </Card>
+</CardGroup>
+
+## Frequently Asked Questions
+
+<AccordionGroup>
+  <Accordion title="Why don't I see any recommendations for a semester?">
+    This happens if:
+    - No courses are offered that semester
+    - All offered courses have unmet prerequisites
+    - You've already completed all eligible courses
+    
+    Try selecting a different semester or reviewing your completed courses list.
+  </Accordion>
+  
+  <Accordion title="How do I plan for Summer courses?">
+    Select "Summer" from the semester dropdown. Note that Summer offerings are limited — typically only 1-2 CS courses are available.
+  </Accordion>
+  
+  <Accordion title="Can I see multi-semester plans?">
+    Not currently. You must switch semesters manually using the dropdown to see each term's recommendations separately.
+  </Accordion>
+  
+  <Accordion title="What if my planned course isn't offered?">
+    Check the course's historical offering pattern:
+    - Some courses only run Fall or Spring
+    - Low-enrollment electives may be cancelled
+    - New courses may not have historical data
+    
+    Have backup options ready from your recommendations list.
+  </Accordion>
+  
+  <Accordion title="How accurate is prerequisite checking?">
+    Sift validates prerequisites based on the course catalog, but complex conditions ("CSCE 221 OR CSCE 222") may have edge cases. Always verify with your academic advisor for unusual situations.
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="View Degree Progress" icon="graduation-cap" href="/features/degree-progress">
+    See detailed breakdowns of all degree requirement categories
+  </Card>
+  <Card title="Search Courses" icon="magnifying-glass" href="/features/course-search">
+    Browse the full course catalog with grade distributions
+  </Card>
+  <Card title="Customize Weights" icon="sliders" href="/guides/customizing-preferences">
+    Fine-tune scoring to better match your priorities
+  </Card>
+  <Card title="Upload Transcript" icon="upload" href="/guides/uploading-transcripts">
+    Update your completed courses to refresh recommendations
+  </Card>
+</CardGroup>

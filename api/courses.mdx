@@ -1,0 +1,164 @@
+---
+title: 'Courses API'
+description: 'Retrieve course information, sections, and grade distributions'
+---
+
+## List Courses
+
+<CodeGroup>
+```bash cURL
+curl -X GET "https://api.sift.app/api/courses?department=CSCE&search=programming&semester=Fall"
+```
+</CodeGroup>
+
+Retrieve a list of courses with optional filters.
+
+### Query Parameters
+
+<ParamField query="department" type="string">
+  Filter by department code (e.g., "CSCE", "MATH"). Automatically converted to uppercase.
+</ParamField>
+
+<ParamField query="search" type="string">
+  Search across course name, department, and number. Case-insensitive partial match.
+</ParamField>
+
+<ParamField query="semester" type="string">
+  Filter by semester offered (e.g., "Fall", "Spring", "Summer").
+</ParamField>
+
+### Response
+
+<ResponseField name="data" type="Course[]">
+  Array of course objects matching the filters, ordered by department and number.
+  
+  <Expandable title="Course object">
+    <ResponseField name="id" type="string">
+      UUID of the course
+    </ResponseField>
+    
+    <ResponseField name="department" type="string">
+      Department code (e.g., "CSCE")
+    </ResponseField>
+    
+    <ResponseField name="number" type="string">
+      Course number (e.g., "121", "315")
+    </ResponseField>
+    
+    <ResponseField name="name" type="string">
+      Full course name
+    </ResponseField>
+    
+    <ResponseField name="credits" type="number">
+      Credit hours for the course
+    </ResponseField>
+    
+    <ResponseField name="description" type="string">
+      Course description
+    </ResponseField>
+    
+    <ResponseField name="prereqs" type="string[][]">
+      Array of prerequisite groups (OR of AND groups). Each inner array represents courses that must all be completed (AND), while outer array represents alternatives (OR).
+    </ResponseField>
+    
+    <ResponseField name="coreqs" type="string[]">
+      Array of corequisite course codes
+    </ResponseField>
+    
+    <ResponseField name="semesters_offered" type="string[]">
+      Semesters when this course is typically offered
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="error" type="string | null">
+  Error message if the request failed, null otherwise
+</ResponseField>
+
+---
+
+## Get Course Details
+
+<CodeGroup>
+```bash cURL
+curl -X GET "https://api.sift.app/api/courses/550e8400-e29b-41d4-a716-446655440000"
+```
+</CodeGroup>
+
+Retrieve detailed information about a specific course, including sections and grade distributions.
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  UUID of the course. Must be a valid UUID format.
+</ParamField>
+
+### Response
+
+<ResponseField name="data" type="object">
+  Course object with expanded sections and grade distribution data.
+  
+  <Expandable title="properties">
+    <ResponseField name="id" type="string">
+      UUID of the course
+    </ResponseField>
+    
+    <ResponseField name="department" type="string">
+      Department code
+    </ResponseField>
+    
+    <ResponseField name="number" type="string">
+      Course number
+    </ResponseField>
+    
+    <ResponseField name="name" type="string">
+      Full course name
+    </ResponseField>
+    
+    <ResponseField name="credits" type="number">
+      Credit hours
+    </ResponseField>
+    
+    <ResponseField name="description" type="string">
+      Course description
+    </ResponseField>
+    
+    <ResponseField name="prereqs" type="string[][]">
+      Prerequisite structure
+    </ResponseField>
+    
+    <ResponseField name="coreqs" type="string[]">
+      Corequisite courses
+    </ResponseField>
+    
+    <ResponseField name="semesters_offered" type="string[]">
+      Semesters offered
+    </ResponseField>
+    
+    <ResponseField name="sections" type="Section[]">
+      Array of current sections for this course, including professor information
+    </ResponseField>
+    
+    <ResponseField name="grade_distributions" type="GradeDistribution[]">
+      Historical grade distributions for this course, including professor names
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="error" type="string | null">
+  Error message if the request failed, null otherwise
+</ResponseField>
+
+### Error Responses
+
+<ResponseField name="400 Bad Request">
+  Returned when the ID format is invalid (not a valid UUID)
+</ResponseField>
+
+<ResponseField name="404 Not Found">
+  Returned when no course exists with the given ID
+</ResponseField>
+
+<ResponseField name="500 Internal Server Error">
+  Returned when an unexpected error occurs
+</ResponseField>

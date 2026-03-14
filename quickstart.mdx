@@ -1,80 +1,199 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Get personalized course recommendations in under 5 minutes
 ---
 
-## Get started in three steps
+# Get Started with Sift
 
-Get your documentation site running locally and make your first customization.
+Get from sign-up to your first personalized course recommendations in under 5 minutes.
 
-### Step 1: Set up your local environment
-
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+<Steps>
+  <Step title="Create Your Account">
+    Navigate to the Sift platform and sign in with Clerk authentication.
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    Your account is automatically created on first sign-in, with a default user profile initialized in the database.
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    <Note>
+    Sift uses Clerk for secure authentication. You can sign in with email, Google, or other supported providers.
+    </Note>
+  </Step>
 
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+  <Step title="Import Your Course History">
+    Choose one of two methods to add your completed courses:
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ### Option A: Upload Transcript (Recommended)
+    
+    Click **Upload Transcript** in the sidebar to parse your academic transcript automatically.
+    
+    - Upload your unofficial transcript PDF from Howdy
+    - Sift uses Claude AI to extract course codes, names, credits, and grades
+    - Review the parsed courses and make any corrections
+    - Click **Save** to update your profile
+    
+    <Tip>
+    The AI transcript parser achieves 95%+ accuracy on standard TAMU transcripts. Always review the results before saving.
+    </Tip>
+    
+    ### Option B: Manual Entry
+    
+    Click **Edit Courses** to manually add courses:
+    
+    - Search for courses by code or name (e.g., "CSCE 121")
+    - Click to add to **Completed** or **In Progress** lists
+    - Courses in progress count toward prerequisite validation
+    - Click **Save** when done
+    
+    <Info>
+    Your course history is stored securely in your user profile and never shared without permission.
+    </Info>
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="View Your Recommendations">
+    After importing your courses, Sift automatically generates personalized recommendations.
+    
+    The main dashboard shows:
+    
+    - **Ranked course cards** sorted by composite score
+    - **Prerequisite filtering** — only courses you're eligible for
+    - **Grade distributions** — average GPA and A-rate by professor
+    - **Professor ratings** — RateMyProfessors data integrated
+    - **Requirement badges** — core, capstone, or elective designation
+    
+    Each course card displays:
+    - Course code and name
+    - Composite score (0-100)
+    - Best professor for the course
+    - Average GPA in that professor's sections
+    - Section details (time, location, seats available)
+    
+    <Check>
+    Your recommendations update in real-time as you add courses or adjust preferences.
+    </Check>
+  </Step>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Customize Your Preferences">
+    Fine-tune recommendations by adjusting scoring weights in the sidebar.
+    
+    Click the **Recommendation Weights** accordion to expand weight controls:
+    
+    - **GPA Priority** (0-100%) — How much you value high grade distributions
+    - **Professor Quality** (0-100%) — How much RateMyProfessors ratings matter
+    - **Difficulty Level** (0-100%) — Prefer easier or more challenging courses
+    - **Requirement Priority** (0-100%) — Prioritize core/capstone over electives
+    
+    <Accordion title="Example: GPA-Focused Student">
+      **Goal**: Maximize GPA for scholarship or grad school applications
+      
+      - GPA Priority: 100%
+      - Professor Quality: 80%
+      - Difficulty Level: 20% (inverse: easier courses score higher)
+      - Requirement Priority: 60%
+      
+      This profile surfaces courses with high A-rates taught by well-rated professors.
+    </Accordion>
+    
+    <Accordion title="Example: Fast-Track Graduate">
+      **Goal**: Complete degree requirements as quickly as possible
+      
+      - GPA Priority: 40%
+      - Professor Quality: 30%
+      - Difficulty Level: 50%
+      - Requirement Priority: 100%
+      
+      This profile prioritizes required courses over electives, regardless of difficulty.
+    </Accordion>
+    
+    Weights are saved to your profile automatically.
+  </Step>
 
-### Step 3: Go live
+  <Step title="Plan Your Semester">
+    Use the semester selector in the header to choose your target semester (Fall, Spring, Summer).
+    
+    Recommendations are filtered to show only courses offered in that semester.
+    
+    ### Building Your Schedule
+    
+    1. Review top-ranked recommendations for your target semester
+    2. Check the **Degree Progress** panel to see remaining requirements
+    3. Click on course cards to view detailed section information
+    4. Note time slots and enrollment status
+    5. Register for courses through Howdy
+    
+    <Warning>
+    Sift recommends courses but does not register you. You must still use Howdy for official registration.
+    </Warning>
+    
+    ### Track Your Progress
+    
+    The **Degree Progress** panel shows:
+    - Overall completion percentage
+    - Credits completed vs. required
+    - Progress by requirement category (Core, Electives, Math, Science)
+    - Course equivalencies automatically handled
+    
+    As you complete courses, mark them as completed to update your recommendations.
+  </Step>
+</Steps>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
+## What's Next?
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Explore Features" icon="sparkles" href="/features/recommendations">
+    Learn how the recommendation algorithm works and how scores are calculated
+  </Card>
+  <Card title="Upload Transcripts" icon="file-pdf" href="/guides/uploading-transcripts">
+    Detailed guide on AI-powered transcript parsing and troubleshooting
+  </Card>
+  <Card title="Customize Preferences" icon="sliders" href="/guides/customizing-preferences">
+    Deep dive into scoring weights and creating custom profiles
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/introduction">
+    Integrate Sift's recommendation engine into your own applications
+  </Card>
 </CardGroup>
 
+## Frequently Asked Questions
+
+<AccordionGroup>
+  <Accordion title="How accurate is the transcript parser?">
+    The Claude AI parser achieves 95%+ accuracy on standard TAMU unofficial transcripts. It extracts:
+    - Course codes (e.g., CSCE 121)
+    - Course names
+    - Credit hours
+    - Letter grades
+    
+    Always review parsed results before saving. You can manually correct any errors using the course editor.
+  </Accordion>
+  
+  <Accordion title="How often is grade distribution data updated?">
+    Grade distributions are scraped from Anex periodically. The data includes historical averages from past semesters, so it reflects long-term trends rather than real-time updates.
+    
+    Professor ratings from RateMyProfessors are also updated periodically.
+  </Accordion>
+  
+  <Accordion title="Can I use Sift for majors other than CS?">
+    Currently, Sift is optimized for TAMU Computer Science students. The degree plan validation and requirement tracking are specific to CS curriculum.
+    
+    However, you can still use the course search, grade distributions, and professor ratings for other CSCE courses.
+  </Accordion>
+  
+  <Accordion title="Is my transcript data private?">
+    Yes. Your transcript data is stored securely in your user profile and is never shared with third parties. Sift uses Supabase for secure database storage with row-level security policies.
+    
+    Transcript parsing is performed server-side using the Anthropic Claude API, which does not store your data after processing.
+  </Accordion>
+  
+  <Accordion title="What if a course isn't showing up in recommendations?">
+    A course may not appear if:
+    - You haven't met the prerequisites
+    - It's not offered in your selected semester
+    - You've already completed it or an equivalent
+    - It's been manually excluded in your preferences
+    
+    Check the **Degree Progress** panel to see all remaining requirements, including courses you're not yet eligible for.
+  </Accordion>
+</AccordionGroup>
+
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+Need help? Check out the [full documentation](/introduction) or explore the [guides section](/guides/uploading-transcripts).
 </Note>

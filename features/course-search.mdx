@@ -1,0 +1,354 @@
+---
+title: Course Search & Catalog
+description: Search and filter CSCE courses with grade distributions from Anex, professor ratings, and section details
+---
+
+## Overview
+
+The Course Catalog (`/courses`) lets you browse all CSCE courses, search by code or name, and view detailed information including historical grade distributions, professor ratings, and current section offerings.
+
+## Course Catalog Page
+
+### Search and Filter
+
+The catalog includes a real-time search bar that filters courses by:
+
+- **Course code**: "CSCE 121", "221", "312"
+- **Course name**: "Data Structures", "Operating Systems", "Machine Learning"
+
+Search is case-insensitive and matches partial strings.
+
+<Tip>
+  Type "data" to quickly find CSCE 221 (Data Structures), CSCE 310 (Database Systems), and related courses.
+</Tip>
+
+### Course Grid
+
+Courses are displayed as cards in a responsive grid (1 column on mobile, 3 columns on desktop):
+
+```
+┌─────────────────────────────────┐
+│ CSCE 221              [4 cr]    │
+│ Data Structures and Algorithms  │
+│                                 │
+│ Prereqs: [CSCE 121]            │
+│ Offered: [Fall] [Spring]       │
+└─────────────────────────────────┘
+```
+
+Each card shows:
+- Course code and name
+- Credit hours
+- Prerequisites (with AND/OR logic)
+- Semesters offered
+
+<Info>
+  Click any course card to view the full detail page with grade distributions and section info.
+</Info>
+
+## Course Detail Page
+
+Navigate to `/courses/[id]` to see comprehensive information about a specific course.
+
+### Course Header
+
+The header section displays:
+
+- **Course code and name**: Large, prominent display
+- **Credits**: Badge showing credit hours
+- **Description**: Full course description from the catalog
+- **Quick stats**: Number of sections, professors, and historical grade records
+- **Prerequisites**: Displayed with AND/OR logic
+  - Example: **(CSCE 221) AND (MATH 304 OR STAT 302)**
+- **Semesters offered**: Fall, Spring, Summer
+
+### Grade Distributions by Professor
+
+The most valuable feature of the course detail page is the grade distribution breakdown.
+
+<Steps>
+  <Step title="Grouped by Professor">
+    All grade distributions are grouped by professor, showing their historical performance teaching this specific course.
+  </Step>
+  
+  <Step title="Weighted Average GPA">
+    Each professor's average GPA is calculated as a weighted average across all semesters, weighted by enrollment:
+    
+    ```typescript
+    avg_gpa = Σ(semester_gpa × enrollment) / Σ(enrollment)
+    ```
+  </Step>
+  
+  <Step title="Sorted by GPA">
+    Professors are ranked by their average GPA in descending order, so the easiest graders appear first.
+  </Step>
+  
+  <Step title="Per-Semester Breakdown">
+    Each semester is shown separately with:
+    - Semester name (e.g., "Fall 2023")
+    - Avg GPA for that semester
+    - Enrollment count
+    - Stacked bar chart showing A/B/C/D-F/Q percentages
+  </Step>
+</Steps>
+
+### Stacked Bar Charts
+
+Grade distributions are visualized as stacked horizontal bars:
+
+```
+Fall 2023                    3.45    125 students
+█████████████░░░░░░░░░
+  45%  A   30%  B   15%  C   8% D/F  2% Q
+```
+
+Color coding:
+- **Green**: A grades
+- **Blue**: B grades
+- **Amber**: C grades
+- **Red**: D/F grades
+- **Gray**: Q (dropped)
+
+<Tip>
+  Hover over each segment to see the exact percentage. If a segment is wide enough (≥8%), the percentage is displayed inline.
+</Tip>
+
+### GPA Color Coding
+
+Average GPAs are color-coded based on value:
+
+| GPA Range | Color | Badge |
+|-----------|-------|-------|
+| 3.5 - 4.0 | Green | High |
+| 3.0 - 3.5 | Amber | Medium |
+| 2.5 - 3.0 | Gray  | Fair |
+| < 2.5     | Red   | Low |
+
+<Note>
+  These are relative indicators. A "low" GPA course isn't necessarily bad—it might just be a challenging core course like CSCE 312 (Computer Organization).
+</Note>
+
+## Anex Grade Distributions
+
+Sift's grade data comes from **Anex**, a public dataset of Texas A&M grade distributions.
+
+### What Is Anex?
+
+Anex is a crowdsourced database that aggregates official grade distribution reports published by Texas A&M. It includes:
+
+- Grade percentages (A, B, C, D, F, Q) for every course section
+- Professor names
+- Semester and year
+- Enrollment counts
+
+Sift imports Anex data and stores it in the `grade_distributions` table.
+
+### Data Fields
+
+| Field | Description |
+|-------|-------------|
+| `course_id` | Foreign key to courses table |
+| `professor_id` | Foreign key to professors table |
+| `semester` | "Fall 2023", "Spring 2024", etc. |
+| `enrollment` | Number of students |
+| `avg_gpa` | Calculated GPA (0.0 - 4.0) |
+| `a_pct` | Percentage of A grades (0.0 - 1.0) |
+| `b_pct` | Percentage of B grades |
+| `c_pct` | Percentage of C grades |
+| `d_pct` | Percentage of D grades |
+| `f_pct` | Percentage of F grades |
+| `q_pct` | Percentage of Q (dropped) |
+
+<Info>
+  GPA is calculated as: `4.0×A + 3.0×B + 2.0×C + 1.0×D + 0.0×F`, divided by total graded students (excludes Q).
+</Info>
+
+## Professor Ratings
+
+While the course detail page shows grade distributions by professor, you can also view individual professor profiles.
+
+### Professor Profile Page
+
+Navigate to `/professors/[id]` to see:
+
+- **Professor name**
+- **RateMyProfessor stats**:
+  - Overall rating (1-5 scale)
+  - Would take again percentage
+  - Difficulty rating (1-5 scale)
+- **Courses taught**: List of all CSCE courses with grade distributions
+- **Overall performance**: Aggregated GPA across all courses
+
+<Tip>
+  Click a professor's name from any course detail page or recommendation card to view their full profile.
+</Tip>
+
+### RateMyProfessor Integration
+
+Sift scrapes RateMyProfessor data and stores it in the `professors` table:
+
+| Field | Description |
+|-------|-------------|
+| `rmp_rating` | Overall rating (1.0 - 5.0) |
+| `rmp_would_take_again` | Percentage (0 - 100) |
+| `rmp_difficulty` | Difficulty rating (1.0 - 5.0) |
+| `rmp_num_ratings` | Total number of ratings |
+
+These fields are used in the recommendation scoring algorithm.
+
+<Note>
+  RMP data is scraped periodically and may not be real-time. If a professor has no RMP profile, these fields are `null` and a default score of 0.5 is used.
+</Note>
+
+## Section Details
+
+The course detail page also shows current semester section offerings:
+
+### Section Table
+
+Columns:
+- **Professor**: Name with link to profile (or "TBA" if unassigned)
+- **Schedule**: Days and time (e.g., "MWF 10:20-11:10")
+- **Location**: Building and room number
+- **Seats**: Enrolled / Capacity (e.g., "45/50")
+- **Status**: OPEN, FILLING (≥90% full), or FULL
+
+Example:
+```
+┌──────────────┬─────────────┬──────────┬───────┬─────────┐
+│ Professor    │ Schedule    │ Location │ Seats │ Status  │
+├──────────────┼─────────────┼──────────┼───────┼─────────┤
+│ Dr. Smith    │ MWF 10:20   │ ZACH 310 │ 45/50 │ OPEN    │
+│ Dr. Johnson  │ TR 14:30    │ ZACH 420 │ 48/50 │ FILLING │
+│ TBA          │ MWF 15:00   │ ZACH 310 │ 50/50 │ FULL    │
+└──────────────┴─────────────┴──────────┴───────┴─────────┘
+```
+
+<Tip>
+  Use the section table to plan your schedule. If a professor's section is already full, consider adding yourself to the waitlist or choosing an alternate section.
+</Tip>
+
+### Section Status Badges
+
+| Status | Color | Condition |
+|--------|-------|----------|
+| OPEN | Green | < 90% full |
+| FILLING | Amber | 90-99% full |
+| FULL | Red | 100% full |
+
+## Search Performance
+
+The course search is optimized for speed:
+
+- **Client-side filtering**: Search runs in the browser using `useMemo`
+- **Instant results**: No network delay
+- **Debouncing**: Not needed since filtering is instantaneous
+
+```typescript
+const filteredCourses = useMemo(() => {
+  if (!search.trim()) return courses;
+  const q = search.toLowerCase();
+  return courses.filter(
+    (c) =>
+      `${c.department} ${c.number}`.toLowerCase().includes(q) ||
+      c.name.toLowerCase().includes(q)
+  );
+}, [search, courses]);
+```
+
+Source: `client/src/app/courses/page.tsx`
+
+## Course Data API
+
+### List All Courses
+
+```http
+GET /api/courses?department=CSCE
+```
+
+Returns:
+```json
+[
+  {
+    "id": "uuid",
+    "department": "CSCE",
+    "number": "221",
+    "name": "Data Structures and Algorithms",
+    "credits": 4,
+    "description": "...",
+    "prereqs": [["CSCE 121"]],
+    "semesters_offered": ["Fall", "Spring"]
+  }
+]
+```
+
+### Get Course Details
+
+```http
+GET /api/courses/:id
+```
+
+Returns:
+```json
+{
+  "id": "uuid",
+  "department": "CSCE",
+  "number": "221",
+  "name": "Data Structures and Algorithms",
+  "credits": 4,
+  "description": "...",
+  "prereqs": [["CSCE 121"]],
+  "semesters_offered": ["Fall", "Spring"],
+  "sections": [...],
+  "grade_distributions": [...]
+}
+```
+
+Source: `server/src/routes/courses.ts`
+
+## Filtering Options
+
+While the current UI only supports text search, the backend supports additional filters:
+
+- **Department**: Filter by department code (default: CSCE)
+- **Credits**: Filter by credit hours
+- **Semester**: Filter courses offered in a specific semester
+- **Prerequisites**: Filter by prerequisite requirements
+
+<Note>
+  Advanced filtering UI (dropdowns, chips, etc.) is planned for a future release. Currently, you can filter by typing in the search bar.
+</Note>
+
+## Empty States
+
+### No Courses Found
+
+If your search returns no results:
+
+```
+No courses match "xyz"
+```
+
+### No Grade Data
+
+If a course has no grade distributions:
+
+```
+No grade distribution data available
+```
+
+This happens for:
+- Brand new courses (first time offered)
+- Courses that haven't been taught recently
+- Courses outside the Anex dataset
+
+## Related Features
+
+<CardGroup cols={2}>
+  <Card title="Course Recommendations" icon="sparkles" href="/features/recommendations">
+    Get personalized course recommendations based on your profile
+  </Card>
+  <Card title="Degree Progress" icon="chart-line" href="/features/degree-progress">
+    Track which courses you need to complete your degree
+  </Card>
+</CardGroup>

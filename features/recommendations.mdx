@@ -1,0 +1,200 @@
+---
+title: Course Recommendations
+description: AI-powered course recommendations with customizable scoring weights and smart filtering
+---
+
+## Overview
+
+Sift generates personalized course recommendations for each semester based on your completed courses, degree requirements, and preferences. The recommendation engine uses a multi-factor scoring algorithm that considers grade distributions, professor ratings, prerequisite fulfillment, and schedule fit.
+
+## How It Works
+
+<Steps>
+  <Step title="Fetch Your Degree Requirements">
+    Sift loads your CS degree plan and calculates which requirements you still need to complete based on your transcript.
+  </Step>
+  
+  <Step title="Filter Eligible Courses">
+    The system filters courses to only show those that:
+    - You haven't already completed or are currently taking
+    - Have prerequisites you've satisfied (both completed and in-progress courses count)
+    - Are offered in the selected semester (Fall/Spring)
+    - Match your major's degree plan
+  </Step>
+  
+  <Step title="Score Each Course">
+    Every eligible course is scored using multiple factors:
+    - **GPA Score**: Historical average GPA from Anex grade distributions
+    - **Professor Rating**: RateMyProfessor ratings (1-5 scale)
+    - **Would Take Again**: Percentage of students who would retake the professor
+    - **Difficulty Penalty**: Lower scores for higher difficulty ratings
+    - **Requirement Bonus**: Core requirements ranked higher than electives
+    - **Schedule Fit**: Matches against your preferred time slots (morning/afternoon/evening)
+  </Step>
+  
+  <Step title="Rank and Display">
+    Courses are sorted by composite score and displayed as cards showing the professor, grade distribution, and reasoning.
+  </Step>
+</Steps>
+
+## Scoring Algorithm
+
+The recommendation score is calculated using this formula:
+
+```typescript
+score = 
+  (weight_gpa × gpa_score) +
+  (weight_professor × professor_score) +
+  (weight_would_take_again × would_take_again_score) -
+  (weight_difficulty × difficulty_penalty) +
+  (weight_requirement × requirement_bonus) +
+  (weight_schedule × schedule_fit)
+```
+
+### Normalization
+
+All factors are normalized to a 0-1 scale:
+
+- **GPA**: `(avg_gpa - 1.5) / (4.0 - 1.5)` → 1.5 is minimum, 4.0 is maximum
+- **Professor Rating**: `(rmp_rating - 1.0) / (5.0 - 1.0)` → normalized from 1-5 scale
+- **Would Take Again**: `(percentage - 0) / (100 - 0)` → already 0-100, divided by 100
+- **Difficulty**: `(rmp_difficulty - 1.0) / (5.0 - 1.0)` → higher difficulty = higher penalty
+
+<Info>
+  If a course has no grade distribution or professor data, default scores of 0.5 are used to avoid penalizing or favoring it.
+</Info>
+
+### Requirement Priority
+
+Courses are prioritized based on their type:
+
+| Requirement Type | Bonus Score |
+|-----------------|-------------|
+| Core, Capstone  | 1.0         |
+| Lab, Math, Science | 0.8      |
+| Electives       | 0.5         |
+
+<Tip>
+  Core requirements like CSCE 314 (Programming Languages) get the highest priority to keep you on track for graduation.
+</Tip>
+
+## Customizable Weights
+
+You can adjust how much each factor influences your recommendations using the **Scoring Weights** panel on the dashboard.
+
+<Accordion title="View Weight Controls UI">
+  The weight controls allow you to set each factor from 0% to 50%:
+  
+  - **GPA Weight**: Prioritize courses with higher average grades
+  - **Professor Weight**: Prioritize highly-rated professors on RMP
+  - **Difficulty Weight**: Penalize courses with high difficulty ratings
+  - **Requirement Weight**: Prioritize core requirements over electives
+  
+  Weights are stored in your user profile and persist across sessions.
+</Accordion>
+
+### Example Configurations
+
+<Card title="Easy Semester" icon="sparkles">
+  Increase **GPA Weight** to 40%, reduce **Difficulty Weight** to 10%, and lower **Requirement Weight** to balance your course load.
+</Card>
+
+<Card title="Get Ahead on Requirements" icon="rocket">
+  Max out **Requirement Weight** at 50% to prioritize core classes, and reduce other weights to 10-15%.
+</Card>
+
+<Card title="Best Professors Only" icon="star">
+  Set **Professor Weight** and **Would Take Again Weight** both to 40%, while keeping others at 10%.
+</Card>
+
+## Prerequisite Filtering
+
+Sift automatically checks prerequisite chains to ensure you only see courses you're eligible to take.
+
+### How Prerequisites Are Evaluated
+
+Prerequisites are stored as arrays of arrays representing AND/OR logic:
+
+```json
+[
+  ["CSCE 221"],
+  ["MATH 304", "STAT 302"]
+]
+```
+
+This means: **(CSCE 221) AND (MATH 304 OR STAT 302)** must be satisfied.
+
+<Note>
+  **In-progress courses count toward prerequisites.** If you're currently taking CSCE 221, you'll see CSCE 310 (Database Systems) in recommendations for next semester.
+</Note>
+
+### Equivalencies
+
+The degree plan includes equivalency mappings. For example:
+
+- MATH 151 ≈ MATH 171 (Calculus I)
+- STAT 302 ≈ STAT 211 (Statistics)
+
+If you've taken an equivalent course, it satisfies the canonical requirement.
+
+## Semester Availability
+
+Courses are filtered based on when they're typically offered:
+
+- **Fall Only**: CSCE 314 (Programming Languages)
+- **Spring Only**: CSCE 482 (Senior Capstone)
+- **Fall & Spring**: CSCE 221 (Data Structures)
+
+You can change the target semester in the header to see different recommendations.
+
+<Tip>
+  Planning ahead? Switch to "Spring 2027" to see what courses will be available next spring.
+</Tip>
+
+## Course Cards
+
+Each recommended course is displayed as a card showing:
+
+- **Course code and name**
+- **Composite score** (0-100, color-coded)
+- **Professor name** (linked to their profile)
+- **Grade distribution bar** (A/B/C/D-F breakdown)
+- **Key metrics**: Avg GPA, enrollment, professor rating
+- **Reasoning**: Plain-English explanation (e.g., "avg GPA 3.45 (65% A rate) · Dr. Smith: 4.2/5 RMP · core requirement")
+- **Requirement badge**: Core, Elective, Capstone
+
+### Color Coding
+
+| Score Range | Color | Badge |
+|------------|-------|-------|
+| 90-100     | Green | Excellent |
+| 70-89      | Amber | Good |
+| 50-69      | Blue  | Fair |
+| 0-49       | Gray  | Low |
+
+<Info>
+  Scores are relative to your preferences. A "fair" course might still be a great choice depending on what you value.
+</Info>
+
+## Viewing More Details
+
+Click any course card to navigate to the full course detail page, which includes:
+
+- Complete course description
+- All historical grade distributions by professor and semester
+- Current section offerings with schedule and enrollment status
+- Prerequisite chains
+- Professor RateMyProfessor links
+
+See [Course Search](/features/course-search) for more information.
+
+## Related Features
+
+<CardGroup cols={2}>
+  <Card title="Transcript Parsing" icon="file-pdf" href="/features/transcript-parsing">
+    Upload your transcript to automatically populate completed courses
+  </Card>
+  <Card title="Degree Progress" icon="chart-line" href="/features/degree-progress">
+    Track your progress toward graduation requirements
+  </Card>
+</CardGroup>

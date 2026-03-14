@@ -1,0 +1,232 @@
+---
+title: "Customizing Preferences"
+description: "Learn how to adjust scoring weights to get personalized course recommendations"
+---
+
+## Overview
+
+Sift's recommendation engine uses **scoring weights** to rank courses based on your academic priorities. By adjusting these weights, you can prioritize easier courses, highly-rated professors, core requirements, or any combination that matches your goals.
+
+Every course receives a composite score calculated from multiple factors, and the weights determine how much each factor contributes to the final ranking.
+
+## Understanding Scoring Weights
+
+The **Scoring Weights** panel in the sidebar controls four key factors:
+
+<AccordionGroup>
+  <Accordion title="GPA Weight" icon="chart-line">
+    **What it does**: Prioritizes courses with higher historical average GPAs
+    
+    **How it works**: Sift analyzes Anex grade distributions to calculate the average GPA for each course-professor combination. Higher weight means easier courses appear first.
+    
+    **Example**: CSCE 221 with Dr. Leyk (avg GPA 3.2) would rank higher than CSCE 221 with Dr. Ritchey (avg GPA 2.8) when GPA weight is high.
+    
+    **Range**: 0-50% (default: 20%)
+  </Accordion>
+  
+  <Accordion title="Professor Weight" icon="user">
+    **What it does**: Prioritizes professors with high RateMyProfessors ratings
+    
+    **How it works**: Uses RMP overall rating (1-5 scale) and "Would Take Again" percentage to score instructor quality. Higher weight favors popular professors.
+    
+    **Example**: A course with Dr. Moore (4.8/5 RMP) ranks higher than the same course with Dr. Smith (3.2/5 RMP).
+    
+    **Range**: 0-50% (default: 25%)
+  </Accordion>
+  
+  <Accordion title="Difficulty Weight" icon="triangle-exclamation">
+    **What it does**: Penalizes courses with high difficulty ratings
+    
+    **How it works**: Uses RMP difficulty scores (1-5 scale) where higher numbers mean harder courses. This is a **penalty**, so increasing this weight makes difficult courses rank lower.
+    
+    **Example**: With high difficulty weight, CSCE 310 (difficulty 4.2) would rank below CSCE 315 (difficulty 2.8).
+    
+    **Range**: 0-50% (default: 15%)
+  </Accordion>
+  
+  <Accordion title="Requirement Weight" icon="list-check">
+    **What it does**: Prioritizes core requirements and major-specific courses over electives
+    
+    **How it works**: Courses are categorized as core, capstone, math/science, or elective. Core requirements receive the highest boost.
+    
+    **Example**: CSCE 314 (core requirement) would rank above CSCE 420 (elective) when requirement weight is high.
+    
+    **Range**: 0-50% (default: 30%)
+  </Accordion>
+</AccordionGroup>
+
+## Adjusting Your Weights
+
+<Steps>
+  <Step title="Open the scoring panel">
+    On your dashboard, locate the **Scoring Weights** panel in the right sidebar. Click the panel header to expand it and reveal the weight sliders.
+  </Step>
+  
+  <Step title="Adjust sliders">
+    Drag each slider left (decrease) or right (increase) to change how much that factor affects your recommendations.
+    
+    As you adjust, the percentage value updates in real-time (0-50%).
+  </Step>
+  
+  <Step title="See updated recommendations">
+    Changes apply **immediately** — your course rankings refresh automatically as you adjust weights. No save button needed.
+    
+    Watch how courses reorder in the recommendation grid based on your new priorities.
+  </Step>
+</Steps>
+
+<Tip>
+Start with the default weights and make small adjustments (±10%) to see how recommendations change. This helps you understand each factor's impact.
+</Tip>
+
+## Example Weight Profiles
+
+Here are common weight configurations for different academic priorities:
+
+### Easy Semester Profile
+Prioritize GPA and minimize difficulty for a lighter course load.
+
+- **GPA**: 40% (high)
+- **Professor**: 20% (medium)
+- **Difficulty**: 30% (high penalty)
+- **Requirement**: 10% (low)
+
+**Best for**: Students taking heavy course loads, working part-time, or recovering from a difficult semester.
+
+---
+
+### Quality Learning Profile
+Prioritize highly-rated professors who teach well, regardless of difficulty.
+
+- **GPA**: 10% (low)
+- **Professor**: 40% (high)
+- **Difficulty**: 5% (low penalty)
+- **Requirement**: 25% (medium)
+
+**Best for**: Students who want the best learning experience and aren't concerned about course difficulty.
+
+---
+
+### Degree Completion Profile
+Focus on finishing core requirements quickly.
+
+- **GPA**: 15% (low)
+- **Professor**: 15% (low)
+- **Difficulty**: 10% (low penalty)
+- **Requirement**: 50% (maximum)
+
+**Best for**: Upperclassmen rushing to complete remaining degree requirements before graduation.
+
+---
+
+### Balanced Profile (Default)
+Balances all factors for well-rounded recommendations.
+
+- **GPA**: 20% (medium)
+- **Professor**: 25% (medium-high)
+- **Difficulty**: 15% (medium penalty)
+- **Requirement**: 30% (medium-high)
+
+**Best for**: Most students who want good professors, manageable courses, and steady degree progress.
+
+---
+
+### Challenge Seeker Profile
+Seek out difficult courses with top professors for maximum learning.
+
+- **GPA**: 5% (very low)
+- **Professor**: 45% (maximum)
+- **Difficulty**: 0% (no penalty)
+- **Requirement**: 20% (medium)
+
+**Best for**: High-achieving students preparing for graduate school or seeking challenging coursework.
+
+## How Scoring Works
+
+Under the hood, Sift calculates a composite score for each eligible course:
+
+```
+Final Score = 
+  (GPA Weight × GPA Score) +
+  (Professor Weight × Professor Score) +
+  (Professor Weight × Would Take Again Score) -
+  (Difficulty Weight × Difficulty Penalty) +
+  (Requirement Weight × Requirement Bonus)
+```
+
+**Score components** are normalized to 0-1 scale:
+- **GPA Score**: Based on avg GPA (1.5-4.0 range)
+- **Professor Score**: Based on RMP rating (1-5 scale)
+- **Would Take Again**: RMP "would take again" percentage (0-100%)
+- **Difficulty Penalty**: Based on RMP difficulty (1-5 scale)
+- **Requirement Bonus**: 1.0 for core, 0.8 for math/science, 0.5 for electives, 0 for general electives
+
+Courses are then ranked from highest to lowest final score.
+
+<Note>
+If a course lacks grade data or professor ratings, Sift uses a neutral 0.5 score for missing factors to avoid unfairly penalizing courses with incomplete data.
+</Note>
+
+## Tips for Fine-Tuning
+
+<CardGroup cols={2}>
+  <Card title="Start with defaults" icon="sliders">
+    The default weights (GPA 20%, Professor 25%, Difficulty 15%, Requirement 30%) work well for most students. Only adjust if recommendations don't match your priorities.
+  </Card>
+  
+  <Card title="Adjust incrementally" icon="arrows-left-right">
+    Make small changes (5-10%) and observe how recommendations shift. Large jumps can produce unexpected results.
+  </Card>
+  
+  <Card title="Check score breakdowns" icon="chart-simple">
+    Hover over course cards to see detailed score breakdowns showing how each factor contributed to the final ranking.
+  </Card>
+  
+  <Card title="Seasonal adjustments" icon="calendar">
+    Increase difficulty penalty during Fall when taking harder major courses. Decrease it in Spring to finish electives.
+  </Card>
+</CardGroup>
+
+## Limitations
+
+<Warning>
+Scoring weights only affect the **ranking order** of eligible courses. They don't:
+- Bypass prerequisite requirements
+- Show courses not offered in the selected semester
+- Include courses you've already completed or are currently taking
+</Warning>
+
+## Frequently Asked Questions
+
+<AccordionGroup>
+  <Accordion title="Why don't my changes affect which courses appear?">
+    Weights only change **ranking order**, not eligibility. Courses must meet these criteria to appear:
+    - Offered in the selected semester (Fall/Spring/Summer)
+    - All prerequisites satisfied by your completed courses
+    - Not already completed or in progress
+    - Part of the CS degree plan requirements or catalog
+  </Accordion>
+  
+  <Accordion title="What if I set all weights to 0%?">
+    Sift will still show eligible courses, but they'll appear in arbitrary order since no scoring factors are applied. At least one weight should be non-zero for meaningful rankings.
+  </Accordion>
+  
+  <Accordion title="Can I save multiple weight profiles?">
+    Not yet. Sift saves your current weights to your profile, but you can't create named presets. This feature is planned for a future release.
+  </Accordion>
+  
+  <Accordion title="Do weights affect degree progress tracking?">
+    No. Degree progress is calculated solely from your completed and in-progress courses compared to graduation requirements. Weights only affect recommendation rankings.
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Plan Your Semester" icon="calendar" href="/guides/planning-semesters">
+    Use your customized recommendations to build a course schedule
+  </Card>
+  <Card title="View Course Details" icon="magnifying-glass" href="/features/course-search">
+    Browse individual courses to see grade distributions and professor ratings
+  </Card>
+</CardGroup>

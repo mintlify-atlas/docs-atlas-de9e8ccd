@@ -1,0 +1,291 @@
+---
+title: Authentication
+description: Learn how to authenticate API requests using Clerk tokens and integrate with protected endpoints
+---
+
+## Overview
+
+The Sift API uses [Clerk](https://clerk.com) for authentication. Clerk provides secure, modern authentication with support for multiple sign-in methods including email/password, OAuth providers, and magic links.
+
+## How It Works
+
+The API uses the `@clerk/express` middleware to validate authentication tokens on every request. Protected endpoints use the `requireAuth` middleware to ensure users are authenticated before accessing resources.
+
+### Authentication Flow
+
+1. User signs in through the Sift frontend using Clerk
+2. Clerk issues a JWT session token
+3. Frontend includes the token in the `Authorization` header
+4. API validates the token using Clerk's middleware
+5. If valid, the user's Clerk ID is attached to the request
+
+## Getting Your Auth Token
+
+### From the Frontend
+
+If you're building a frontend application, use the Clerk React SDK to get the session token:
+
+```javascript
+import { useAuth } from '@clerk/clerk-react';
+
+async function fetchCourses() {
+  const { getToken } = useAuth();
+  const token = await getToken();
+  
+  const response = await fetch('https://api.sift.tamu.edu/api/user/profile', {
+    headers: {
+      'Authorization': `Bearer ${token}`,
+    },
+  });
+  
+  return response.json();
+}
+```
+
+### For Testing
+
+To test authenticated endpoints, you can get a token from your browser:
+
+1. Sign in to [sift.tamu.edu](https://sift.tamu.edu)
+2. Open browser DevTools (F12)
+3. Go to Console tab
+4. Run: `await window.Clerk.session.getToken()`
+5. Copy the returned token
+
+## Including Auth in Requests
+
+### Using fetch
+
+```javascript
+const token = 'your_clerk_token_here';
+
+const response = await fetch('https://api.sift.tamu.edu/api/user/profile', {
+  method: 'GET',
+  headers: {
+    'Authorization': `Bearer ${token}`,
+    'Content-Type': 'application/json',
+  },
+});
+
+const data = await response.json();
+```
+
+### Using curl
+
+```bash
+curl https://api.sift.tamu.edu/api/user/profile \
+  -H "Authorization: Bearer YOUR_CLERK_TOKEN"
+```
+
+### Using Axios
+
+```javascript
+import axios from 'axios';
+
+const api = axios.create({
+  baseURL: 'https://api.sift.tamu.edu/api',
+  headers: {
+    'Authorization': `Bearer ${token}`,
+  },
+});
+
+const response = await api.get('/user/profile');
+```
+
+## Protected Endpoints
+
+The following endpoints require authentication:
+
+### User Profile Management
+
+- `GET /api/user/profile` - Fetch user profile
+- `PUT /api/user/profile` - Update user profile
+- `POST /api/user/profile/migrate` - Migrate localStorage data to database
+
+### Transcript Parsing
+
+- `POST /api/transcript/parse` - Upload and parse transcript PDF
+
+### Public Endpoints
+
+These endpoints do **not** require authentication:
+
+- `GET /health` - Health check
+- `GET /api/courses` - List courses
+- `GET /api/courses/:id` - Get course details
+- `POST /api/recommendations` - Get course recommendations
+- `GET /api/professors` - List professors
+- `GET /api/professors/:id` - Get professor details
+- `GET /api/degree-plan` - Get degree plan
+
+## Authentication Middleware
+
+The API uses two levels of authentication middleware:
+
+### Clerk Middleware (Global)
+
+All requests pass through `clerkMiddleware()` which populates authentication data on the request object (`src/index.ts:28`):
+
+```typescript
+app.use(clerkMiddleware());
+```
+
+This doesn't block unauthenticated requests - it just makes auth data available.
+
+### Require Auth Middleware (Protected Routes)
+
+Protected endpoints use the `requireAuth` middleware (`src/middleware/auth.ts:12-20`):
+
+```typescript
+export function requireAuth(req: Request, res: Response, next: NextFunction) {
+  const { userId } = getAuth(req);
+  if (!userId) {
+    res.status(401).json({ data: null, error: "Authentication required" });
+    return;
+  }
+  req.clerkUserId = userId;
+  next();
+}
+```
+
+This middleware:
+1. Extracts the user ID from the Clerk auth context
+2. Returns 401 if no valid user is found
+3. Attaches the `clerkUserId` to the request for use in route handlers
+
+## Authentication Errors
+
+### Missing Token
+
+If you forget to include the Authorization header:
+
+```bash
+curl https://api.sift.tamu.edu/api/user/profile
+```
+
+Response (401):
+
+```json
+{
+  "data": null,
+  "error": "Authentication required"
+}
+```
+
+### Invalid Token
+
+If your token is expired or invalid:
+
+```bash
+curl https://api.sift.tamu.edu/api/user/profile \
+  -H "Authorization: Bearer invalid_token"
+```
+
+Response (401):
+
+```json
+{
+  "data": null,
+  "error": "Authentication required"
+}
+```
+
+### Token Expiration
+
+Clerk tokens expire after a certain period (typically 1 hour). When this happens:
+
+- Frontend: The Clerk SDK automatically refreshes tokens
+- Manual requests: You'll need to get a fresh token
+
+## User Profile Auto-Creation
+
+The first time an authenticated user calls `GET /api/user/profile`, the API automatically creates a profile for them (`src/routes/user.ts:28-66`):
+
+```javascript
+const response = await fetch('https://api.sift.tamu.edu/api/user/profile', {
+  headers: {
+    'Authorization': `Bearer ${token}`,
+  },
+});
+
+const json = await response.json();
+// Returns newly created profile with default values:
+// { major: "CS", catalog_year: "2024-2025", ... }
+```
+
+This lazy provisioning approach means users don't need a separate signup endpoint - they're created on first authenticated request.
+
+## Example: Complete Authentication Flow
+
+Here's a complete example of making authenticated requests:
+
+```javascript
+import { useAuth } from '@clerk/clerk-react';
+import { useState, useEffect } from 'react';
+
+function UserProfile() {
+  const { getToken, isSignedIn } = useAuth();
+  const [profile, setProfile] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    async function fetchProfile() {
+      if (!isSignedIn) {
+        setError('Please sign in to view your profile');
+        return;
+      }
+
+      try {
+        const token = await getToken();
+        const response = await fetch('https://api.sift.tamu.edu/api/user/profile', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        });
+
+        const json = await response.json();
+        
+        if (json.error) {
+          setError(json.error);
+        } else {
+          setProfile(json.data);
+        }
+      } catch (err) {
+        setError('Failed to fetch profile');
+      }
+    }
+
+    fetchProfile();
+  }, [isSignedIn, getToken]);
+
+  if (error) return <div>Error: {error}</div>;
+  if (!profile) return <div>Loading...</div>;
+  
+  return (
+    <div>
+      <h1>Welcome!</h1>
+      <p>Major: {profile.major}</p>
+      <p>Catalog Year: {profile.catalog_year}</p>
+    </div>
+  );
+}
+```
+
+## Security Best Practices
+
+1. **Never commit tokens**: Don't hardcode auth tokens in your code
+2. **Use HTTPS**: Always make requests over HTTPS in production
+3. **Rotate tokens**: Use the Clerk SDK's automatic token refresh
+4. **Validate on server**: Don't trust client-side auth - always validate on the server
+5. **Scope permissions**: Only request the permissions your application needs
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="API Overview" icon="book" href="/api/introduction">
+    Learn about rate limiting and error handling
+  </Card>
+  <Card title="Endpoints" icon="code" href="/api/courses">
+    Explore all available API endpoints
+  </Card>
+</CardGroup>

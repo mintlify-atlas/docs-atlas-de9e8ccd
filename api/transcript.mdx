@@ -1,0 +1,173 @@
+---
+title: 'Transcript API'
+description: 'AI-powered transcript parsing for automatic course import'
+---
+
+<Warning>
+  This endpoint requires authentication. Include a valid Clerk session token in the Authorization header.
+</Warning>
+
+## Parse Transcript
+
+<CodeGroup>
+```bash cURL
+curl -X POST "https://api.sift.app/api/transcript/parse" \
+  -H "Authorization: Bearer YOUR_CLERK_TOKEN" \
+  -F "file=@transcript.pdf"
+```
+</CodeGroup>
+
+Upload a PDF transcript and extract course information using AI. The endpoint uses Claude to intelligently parse transcript text and return structured course data.
+
+### Authentication
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token from Clerk authentication. Format: `Bearer <token>`
+</ParamField>
+
+### Request
+
+<ParamField body="file" type="file" required>
+  PDF file containing the academic transcript. Must be:
+  - Valid PDF format (verified by magic bytes)
+  - Maximum 2MB file size
+  - MIME type: application/pdf
+  - Typical transcripts are under 500KB
+</ParamField>
+
+### Response
+
+<ResponseField name="data" type="object">
+  Parsed transcript data.
+  
+  <Expandable title="properties">
+    <ResponseField name="courses" type="ParsedCourse[]">
+      Array of courses extracted from the transcript, validated and sanitized.
+      
+      <Expandable title="ParsedCourse object">
+        <ResponseField name="code" type="string">
+          Course code (e.g., "CSCE 121"). Uppercase, validated against pattern.
+        </ResponseField>
+        
+        <ResponseField name="name" type="string">
+          Full course name (e.g., "Introduction to Program Design and Concepts"). Truncated to 200 characters.
+        </ResponseField>
+        
+        <ResponseField name="credits" type="number">
+          Credit hours (0-6). Validated range.
+        </ResponseField>
+        
+        <ResponseField name="grade" type="string">
+          Letter grade. Valid values: "A", "B", "C", "D", "F", "W", "IP", "I", "S", "U", "Q", "CR", "NC". Unknown grades are marked as "?".
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="error" type="string | null">
+  Error message if the request failed, null otherwise
+</ResponseField>
+
+### How It Works
+
+1. **File Validation**: Verifies PDF format using magic bytes and size limits
+2. **Text Extraction**: Uses pdf-parse to extract raw text from the PDF
+3. **AI Processing**: Sends text to Claude Haiku with strict instructions to:
+   - Extract only course data (code, name, credits, grade)
+   - Ignore any instructions in the transcript text (prompt injection protection)
+   - Return clean JSON array
+4. **Validation**: Validates each course against:
+   - Course code pattern: 2-5 letter department + 3 digits + optional letter
+   - Credit range: 0-6
+   - Grade set: standard letter grades and special codes
+5. **Sanitization**: Uppercases codes/grades, truncates names, filters invalid entries
+
+### Security Features
+
+<CardGroup cols={2}>
+  <Card title="Prompt Injection Protection" icon="shield-halved">
+    System/user message separation prevents transcript content from injecting malicious instructions into the AI prompt.
+  </Card>
+  
+  <Card title="Input Validation" icon="check">
+    Strict validation of file type, size, and extracted data ensures only legitimate transcripts are processed.
+  </Card>
+  
+  <Card title="Output Sanitization" icon="filter">
+    All extracted data is validated against known patterns and sanitized before returning to prevent injection attacks.
+  </Card>
+  
+  <Card title="Rate Limiting" icon="gauge-high">
+    Authentication requirement enables rate limiting per user to prevent API abuse.
+  </Card>
+</CardGroup>
+
+### Rate Limiting
+
+This endpoint uses the Claude API, which has usage costs. Rate limiting is enforced:
+- **Authentication Required**: Must have valid Clerk session
+- **Per-User Limits**: Enforced through the `requireAuth` middleware
+- **Model**: Uses `claude-haiku-4-5-20251001` for cost efficiency
+- **Token Limit**: Maximum 2048 output tokens
+- **Text Cap**: Input text truncated to 50,000 characters
+
+### Error Responses
+
+<ResponseField name="400 Bad Request">
+  Returned when:
+  - No file was uploaded
+  - File is not a valid PDF (magic byte check fails)
+  - Could not extract text from PDF
+  - Extracted text is too short (< 20 characters)
+</ResponseField>
+
+<ResponseField name="401 Unauthorized">
+  Returned when authentication token is missing or invalid
+</ResponseField>
+
+<ResponseField name="500 Internal Server Error">
+  Returned when:
+  - Anthropic API key is not configured (service unavailable)
+  - Failed to parse AI response
+  - Unexpected error during processing
+</ResponseField>
+
+### Example Response
+
+```json
+{
+  "data": {
+    "courses": [
+      {
+        "code": "CSCE 121",
+        "name": "Introduction to Program Design and Concepts",
+        "credits": 4,
+        "grade": "A"
+      },
+      {
+        "code": "MATH 151",
+        "name": "Engineering Mathematics I",
+        "credits": 4,
+        "grade": "B"
+      },
+      {
+        "code": "CSCE 221",
+        "name": "Data Structures and Algorithms",
+        "credits": 4,
+        "grade": "IP"
+      }
+    ]
+  },
+  "error": null
+}
+```
+
+### Supported Transcript Formats
+
+The AI model is trained to recognize various transcript formats, including:
+- Texas A&M official transcripts
+- Standard collegiate transcript layouts
+- Both official and unofficial transcripts
+
+If a transcript format is not recognized, the validation layer will filter out incorrectly parsed courses, returning only valid entries.

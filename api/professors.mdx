@@ -1,0 +1,212 @@
+---
+title: 'Professors API'
+description: 'Access professor information and teaching history'
+---
+
+## List Professors
+
+<CodeGroup>
+```bash cURL
+curl -X GET "https://api.sift.app/api/professors?department=CSCE&search=smith"
+```
+</CodeGroup>
+
+Retrieve a list of professors with optional filters.
+
+### Query Parameters
+
+<ParamField query="department" type="string">
+  Filter by department code (e.g., "CSCE", "MATH"). Automatically converted to uppercase.
+</ParamField>
+
+<ParamField query="search" type="string">
+  Search by professor name. Case-insensitive partial match.
+</ParamField>
+
+<ParamField query="course_id" type="string">
+  Filter to professors who have taught a specific course (UUID format).
+</ParamField>
+
+### Response
+
+<ResponseField name="data" type="Professor[]">
+  Array of professor objects matching the filters, ordered by name.
+  
+  <Expandable title="Professor object">
+    <ResponseField name="id" type="string">
+      UUID of the professor
+    </ResponseField>
+    
+    <ResponseField name="name" type="string">
+      Full name of the professor
+    </ResponseField>
+    
+    <ResponseField name="department" type="string">
+      Primary department code
+    </ResponseField>
+    
+    <ResponseField name="rmp_id" type="string | null">
+      RateMyProfessors ID, if available
+    </ResponseField>
+    
+    <ResponseField name="rmp_rating" type="number | null">
+      Overall rating from RateMyProfessors (0-5 scale)
+    </ResponseField>
+    
+    <ResponseField name="rmp_difficulty" type="number | null">
+      Difficulty rating from RateMyProfessors (0-5 scale)
+    </ResponseField>
+    
+    <ResponseField name="rmp_would_take_again" type="number | null">
+      Percentage of students who would take again (0-100)
+    </ResponseField>
+    
+    <ResponseField name="rmp_tags" type="string[]">
+      Common tags from student reviews
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="error" type="string | null">
+  Error message if the request failed, null otherwise
+</ResponseField>
+
+### Error Responses
+
+<ResponseField name="400 Bad Request">
+  Returned when course_id is provided but not a valid UUID
+</ResponseField>
+
+---
+
+## Get Professor Details
+
+<CodeGroup>
+```bash cURL
+curl -X GET "https://api.sift.app/api/professors/550e8400-e29b-41d4-a716-446655440000"
+```
+</CodeGroup>
+
+Retrieve detailed information about a specific professor, including their complete grade distribution history.
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  UUID of the professor. Must be a valid UUID format.
+</ParamField>
+
+### Response
+
+<ResponseField name="data" type="object">
+  Professor object with expanded grade history.
+  
+  <Expandable title="properties">
+    <ResponseField name="id" type="string">
+      UUID of the professor
+    </ResponseField>
+    
+    <ResponseField name="name" type="string">
+      Full name
+    </ResponseField>
+    
+    <ResponseField name="department" type="string">
+      Primary department code
+    </ResponseField>
+    
+    <ResponseField name="rmp_id" type="string | null">
+      RateMyProfessors ID
+    </ResponseField>
+    
+    <ResponseField name="rmp_rating" type="number | null">
+      Overall rating (0-5)
+    </ResponseField>
+    
+    <ResponseField name="rmp_difficulty" type="number | null">
+      Difficulty rating (0-5)
+    </ResponseField>
+    
+    <ResponseField name="rmp_would_take_again" type="number | null">
+      Would take again percentage (0-100)
+    </ResponseField>
+    
+    <ResponseField name="rmp_tags" type="string[]">
+      Student review tags
+    </ResponseField>
+    
+    <ResponseField name="grade_history" type="GradeDistribution[]">
+      Array of grade distributions for all courses taught by this professor, ordered by semester (newest first). Includes course department, number, and name.
+      
+      <Expandable title="GradeDistribution object">
+        <ResponseField name="id" type="string">
+          UUID of the grade distribution record
+        </ResponseField>
+        
+        <ResponseField name="course_id" type="string">
+          UUID of the course
+        </ResponseField>
+        
+        <ResponseField name="professor_id" type="string">
+          UUID of the professor
+        </ResponseField>
+        
+        <ResponseField name="semester" type="string">
+          Semester (e.g., "Fall 2023")
+        </ResponseField>
+        
+        <ResponseField name="a_pct" type="number">
+          Percentage of A grades (0-100)
+        </ResponseField>
+        
+        <ResponseField name="b_pct" type="number">
+          Percentage of B grades (0-100)
+        </ResponseField>
+        
+        <ResponseField name="c_pct" type="number">
+          Percentage of C grades (0-100)
+        </ResponseField>
+        
+        <ResponseField name="d_pct" type="number">
+          Percentage of D grades (0-100)
+        </ResponseField>
+        
+        <ResponseField name="f_pct" type="number">
+          Percentage of F grades (0-100)
+        </ResponseField>
+        
+        <ResponseField name="q_pct" type="number">
+          Percentage of Q/W grades (dropped, 0-100)
+        </ResponseField>
+        
+        <ResponseField name="avg_gpa" type="number">
+          Average GPA for this section (0-4 scale)
+        </ResponseField>
+        
+        <ResponseField name="enrollment" type="number">
+          Total enrollment for this section
+        </ResponseField>
+        
+        <ResponseField name="courses" type="object">
+          Course information: department, number, name
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="error" type="string | null">
+  Error message if the request failed, null otherwise
+</ResponseField>
+
+### Error Responses
+
+<ResponseField name="400 Bad Request">
+  Returned when the ID format is invalid (not a valid UUID)
+</ResponseField>
+
+<ResponseField name="404 Not Found">
+  Returned when no professor exists with the given ID
+</ResponseField>
+
+<ResponseField name="500 Internal Server Error">
+  Returned when an unexpected error occurs
+</ResponseField>

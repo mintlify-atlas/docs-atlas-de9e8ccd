@@ -1,0 +1,297 @@
+---
+title: 'User API'
+description: 'Manage user profiles, preferences, and course history'
+---
+
+<Warning>
+  All user endpoints require authentication. Include a valid Clerk session token in the Authorization header.
+</Warning>
+
+## Get User Profile
+
+<CodeGroup>
+```bash cURL
+curl -X GET "https://api.sift.app/api/user/profile" \
+  -H "Authorization: Bearer YOUR_CLERK_TOKEN"
+```
+</CodeGroup>
+
+Retrieve the current user's profile. If the profile doesn't exist, it will be automatically created with default values.
+
+### Authentication
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token from Clerk authentication
+</ParamField>
+
+### Response
+
+<ResponseField name="data" type="UserProfile">
+  User profile object.
+  
+  <Expandable title="UserProfile properties">
+    <ResponseField name="id" type="string">
+      UUID of the user profile
+    </ResponseField>
+    
+    <ResponseField name="clerk_id" type="string">
+      Clerk authentication ID
+    </ResponseField>
+    
+    <ResponseField name="email" type="string">
+      User's email address
+    </ResponseField>
+    
+    <ResponseField name="major" type="string">
+      Major code (e.g., "CS"). Defaults to "CS" on creation.
+    </ResponseField>
+    
+    <ResponseField name="catalog_year" type="string">
+      Catalog year (e.g., "2024-2025"). Defaults to "2024-2025" on creation.
+    </ResponseField>
+    
+    <ResponseField name="completed_courses" type="string[]">
+      Array of completed course codes
+    </ResponseField>
+    
+    <ResponseField name="in_progress_courses" type="string[]">
+      Array of in-progress course codes
+    </ResponseField>
+    
+    <ResponseField name="preferences" type="UserPreferences">
+      User preference weights and settings
+      
+      <Expandable title="UserPreferences">
+        <ResponseField name="weight_gpa" type="number">
+          GPA weight (0-1)
+        </ResponseField>
+        
+        <ResponseField name="weight_professor" type="number">
+          Professor rating weight (0-1)
+        </ResponseField>
+        
+        <ResponseField name="weight_would_take_again" type="number">
+          Would take again weight (0-1)
+        </ResponseField>
+        
+        <ResponseField name="weight_difficulty" type="number">
+          Difficulty weight (0-1)
+        </ResponseField>
+        
+        <ResponseField name="weight_requirement" type="number">
+          Requirement satisfaction weight (0-1)
+        </ResponseField>
+        
+        <ResponseField name="weight_schedule" type="number">
+          Schedule fit weight (0-1)
+        </ResponseField>
+        
+        <ResponseField name="min_credits" type="number">
+          Minimum credits per semester
+        </ResponseField>
+        
+        <ResponseField name="max_credits" type="number">
+          Maximum credits per semester
+        </ResponseField>
+        
+        <ResponseField name="preferred_times" type="string[]">
+          Preferred time slots: ["morning", "afternoon", "evening"]
+        </ResponseField>
+        
+        <ResponseField name="excluded_courses" type="string[]">
+          Course codes to exclude from recommendations
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="semester" type="string | null">
+      Target semester for recommendations
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="error" type="string | null">
+  Error message if the request failed, null otherwise
+</ResponseField>
+
+### Lazy Provisioning
+
+On first call, if the user profile doesn't exist, it will be automatically created with:
+- `major`: "CS"
+- `catalog_year`: "2024-2025"
+- Empty course arrays
+- Default preferences
+
+---
+
+## Update User Profile
+
+<CodeGroup>
+```bash cURL
+curl -X PUT "https://api.sift.app/api/user/profile" \
+  -H "Authorization: Bearer YOUR_CLERK_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "major": "CPEN",
+    "completed_courses": ["CSCE 121", "MATH 151"],
+    "preferences": {
+      "weight_gpa": 0.4,
+      "min_credits": 15
+    }
+  }'
+```
+</CodeGroup>
+
+Update the current user's profile. All fields are optional - only provided fields will be updated.
+
+### Authentication
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token from Clerk authentication
+</ParamField>
+
+### Request Body
+
+All fields are optional. Only include the fields you want to update.
+
+<ParamField body="major" type="string">
+  Update major code
+</ParamField>
+
+<ParamField body="catalog_year" type="string">
+  Update catalog year
+</ParamField>
+
+<ParamField body="completed_courses" type="string[]">
+  Replace completed courses array
+</ParamField>
+
+<ParamField body="in_progress_courses" type="string[]">
+  Replace in-progress courses array
+</ParamField>
+
+<ParamField body="preferences" type="object">
+  Update preferences (partial updates supported - merged with existing)
+</ParamField>
+
+<ParamField body="semester" type="string">
+  Update target semester
+</ParamField>
+
+### Response
+
+<ResponseField name="data" type="UserProfile">
+  Updated user profile object
+</ResponseField>
+
+<ResponseField name="error" type="string | null">
+  Error message if the request failed, null otherwise
+</ResponseField>
+
+### Error Responses
+
+<ResponseField name="400 Bad Request">
+  Returned when the request body contains invalid data types
+</ResponseField>
+
+<ResponseField name="401 Unauthorized">
+  Returned when authentication token is missing or invalid
+</ResponseField>
+
+<ResponseField name="500 Internal Server Error">
+  Returned when the update fails or an unexpected error occurs
+</ResponseField>
+
+---
+
+## Migrate Local Data
+
+<CodeGroup>
+```bash cURL
+curl -X POST "https://api.sift.app/api/user/profile/migrate" \
+  -H "Authorization: Bearer YOUR_CLERK_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "completed_courses": ["CSCE 121", "MATH 151"],
+    "in_progress_courses": ["CSCE 221"],
+    "preferences": {...},
+    "semester": "Fall 2026"
+  }'
+```
+</CodeGroup>
+
+One-time migration endpoint for importing data from localStorage into the database. Only works if the user's profile is empty.
+
+### Authentication
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token from Clerk authentication
+</ParamField>
+
+### Request Body
+
+<ParamField body="completed_courses" type="string[]">
+  Completed courses from localStorage
+</ParamField>
+
+<ParamField body="in_progress_courses" type="string[]">
+  In-progress courses from localStorage
+</ParamField>
+
+<ParamField body="preferences" type="object">
+  Preferences from localStorage
+</ParamField>
+
+<ParamField body="semester" type="string">
+  Target semester from localStorage
+</ParamField>
+
+### Response
+
+<ResponseField name="data" type="UserProfile">
+  Updated or existing user profile
+</ResponseField>
+
+<ResponseField name="error" type="string | null">
+  Error message if the request failed, null otherwise
+</ResponseField>
+
+### Migration Logic
+
+1. Checks if the user profile has existing data:
+   - If `completed_courses` or `in_progress_courses` already have data, migration is skipped
+   - Returns the existing profile without modification
+2. If profile is empty:
+   - Merges localStorage data into the profile
+   - Updates `updated_at` timestamp
+   - Returns the migrated profile
+
+This prevents accidental overwrites if the user has already started using the database-backed profile.
+
+### Error Responses
+
+<ResponseField name="400 Bad Request">
+  Returned when the migration data is invalid
+</ResponseField>
+
+<ResponseField name="401 Unauthorized">
+  Returned when authentication token is missing or invalid
+</ResponseField>
+
+<ResponseField name="404 Not Found">
+  Returned when the user profile doesn't exist (should not happen due to lazy provisioning on GET)
+</ResponseField>
+
+<ResponseField name="500 Internal Server Error">
+  Returned when the migration fails or an unexpected error occurs
+</ResponseField>
+
+## Authentication Flow
+
+All user endpoints use the `requireAuth` middleware which:
+
+1. Validates the Clerk session token from the Authorization header
+2. Extracts the Clerk user ID and attaches it to `req.clerkUserId`
+3. Returns 401 Unauthorized if the token is missing or invalid
+
+The Clerk ID is used to uniquely identify and isolate user data across all endpoints.

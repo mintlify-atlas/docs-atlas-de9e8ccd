@@ -1,0 +1,251 @@
+---
+title: 'Degree Plan API'
+description: 'Access degree requirements and track progress'
+---
+
+## Get Degree Plan
+
+<CodeGroup>
+```bash cURL
+curl -X GET "https://api.sift.app/api/degree-plan/CS?catalog_year=2024-2025"
+```
+</CodeGroup>
+
+Retrieve the degree plan for a specific major, containing all requirements organized by category.
+
+### Path Parameters
+
+<ParamField path="major" type="string" required>
+  Major code (e.g., "CS", "CPEN"). Maximum 10 characters. Must contain only letters.
+</ParamField>
+
+### Query Parameters
+
+<ParamField query="catalog_year" type="string">
+  Specific catalog year (e.g., "2024-2025"). If not provided, returns the most recent catalog year.
+</ParamField>
+
+### Response
+
+<ResponseField name="data" type="DegreePlan">
+  Degree plan object containing structured requirements.
+  
+  <Expandable title="DegreePlan properties">
+    <ResponseField name="id" type="string">
+      UUID of the degree plan
+    </ResponseField>
+    
+    <ResponseField name="major" type="string">
+      Major code (e.g., "CS")
+    </ResponseField>
+    
+    <ResponseField name="catalog_year" type="string">
+      Catalog year (e.g., "2024-2025")
+    </ResponseField>
+    
+    <ResponseField name="requirements" type="DegreeRequirement[]">
+      Array of requirement categories
+      
+      <Expandable title="DegreeRequirement object">
+        <ResponseField name="type" type="string">
+          Requirement type: "core", "elective", "lab", "math", "science", or "capstone"
+        </ResponseField>
+        
+        <ResponseField name="category" type="string">
+          Human-readable category name (e.g., "Core Computer Science")
+        </ResponseField>
+        
+        <ResponseField name="courses" type="string[]">
+          Array of course codes in this requirement
+        </ResponseField>
+        
+        <ResponseField name="credits_needed" type="number">
+          Total credits required for this category
+        </ResponseField>
+        
+        <ResponseField name="selection_rule" type="string">
+          How to satisfy: "all" (must complete all courses) or "pick" (select courses until credits_needed is met)
+        </ResponseField>
+        
+        <ResponseField name="equivalents" type="object">
+          Map of course code to array of equivalent courses. If a student completed an equivalent, it satisfies the requirement.
+        </ResponseField>
+        
+        <ResponseField name="track" type="string">
+          Optional track designation for major-specific paths
+        </ResponseField>
+        
+        <ResponseField name="credits_map" type="object">
+          Map of course code to credit hours (for courses with non-standard credits)
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="error" type="string | null">
+  Error message if the request failed, null otherwise
+</ResponseField>
+
+### Error Responses
+
+<ResponseField name="400 Bad Request">
+  Returned when major contains invalid characters (only letters allowed)
+</ResponseField>
+
+<ResponseField name="404 Not Found">
+  Returned when no degree plan exists for the given major and catalog year
+</ResponseField>
+
+---
+
+## Calculate Remaining Requirements
+
+<CodeGroup>
+```bash cURL
+curl -X POST "https://api.sift.app/api/degree-plan/remaining" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "major": "CS",
+    "completed_courses": ["CSCE 121", "MATH 151", "PHYS 206"],
+    "in_progress_courses": ["CSCE 221", "MATH 152"]
+  }'
+```
+</CodeGroup>
+
+Compute remaining degree requirements based on completed and in-progress courses. Handles course equivalents and credit calculations.
+
+### Request Body
+
+<ParamField body="major" type="string" required>
+  Major code (e.g., "CS"). Maximum 10 characters.
+</ParamField>
+
+<ParamField body="completed_courses" type="string[]" required>
+  Array of completed course codes. Maximum 200 courses, each up to 20 characters.
+</ParamField>
+
+<ParamField body="in_progress_courses" type="string[]">
+  Array of in-progress course codes. Maximum 50 courses. Defaults to empty array.
+</ParamField>
+
+### Response
+
+<ResponseField name="data" type="object">
+  Detailed breakdown of degree progress.
+  
+  <Expandable title="properties">
+    <ResponseField name="plan" type="DegreePlan">
+      Full degree plan object (see above)
+    </ResponseField>
+    
+    <ResponseField name="remaining" type="RemainingRequirement[]">
+      Array of requirements with progress tracking
+      
+      <Expandable title="RemainingRequirement object">
+        <ResponseField name="type" type="string">
+          Requirement type
+        </ResponseField>
+        
+        <ResponseField name="category" type="string">
+          Category name
+        </ResponseField>
+        
+        <ResponseField name="courses" type="string[]">
+          All courses in this requirement
+        </ResponseField>
+        
+        <ResponseField name="credits_needed" type="number">
+          Total credits required
+        </ResponseField>
+        
+        <ResponseField name="remaining_courses" type="string[]">
+          Courses not yet completed or in-progress
+        </ResponseField>
+        
+        <ResponseField name="completed_courses" type="string[]">
+          Courses from this category that are completed
+        </ResponseField>
+        
+        <ResponseField name="in_progress_courses" type="string[]">
+          Courses from this category that are in-progress
+        </ResponseField>
+        
+        <ResponseField name="credits_completed" type="number">
+          Credits completed in this category
+        </ResponseField>
+        
+        <ResponseField name="credits_in_progress" type="number">
+          Credits currently in-progress
+        </ResponseField>
+        
+        <ResponseField name="is_satisfied" type="boolean">
+          Whether this requirement is fully satisfied
+        </ResponseField>
+        
+        <ResponseField name="equivalent_matches" type="object">
+          Map showing which equivalents were matched (e.g., CSCE 181 matches ENGR 102)
+        </ResponseField>
+        
+        <ResponseField name="selection_rule" type="string">
+          "all" or "pick"
+        </ResponseField>
+        
+        <ResponseField name="equivalents" type="object">
+          Course equivalents map
+        </ResponseField>
+        
+        <ResponseField name="track" type="string">
+          Optional track designation
+        </ResponseField>
+        
+        <ResponseField name="credits_map" type="object">
+          Credit hour overrides
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="total_credits_required" type="number">
+      Total credits needed to graduate
+    </ResponseField>
+    
+    <ResponseField name="total_credits_completed" type="number">
+      Total credits completed (capped per category at credits_needed to avoid over-counting)
+    </ResponseField>
+    
+    <ResponseField name="total_credits_in_progress" type="number">
+      Total credits currently in-progress
+    </ResponseField>
+    
+    <ResponseField name="progress_pct" type="number">
+      Overall degree completion percentage (0-100)
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="error" type="string | null">
+  Error message if the request failed, null otherwise
+</ResponseField>
+
+### Equivalency Logic
+
+The endpoint intelligently handles course equivalents:
+
+- If you completed "ENGR 102", it satisfies "CSCE 181" requirement
+- Equivalent matches are tracked in `equivalent_matches` field
+- Credits are properly attributed based on the `credits_map`
+- For "pick" requirements, once `credits_needed` is met, remaining courses are cleared
+
+### Error Responses
+
+<ResponseField name="400 Bad Request">
+  Returned when request body fails validation (missing major/completed_courses, exceeds limits, etc.)
+</ResponseField>
+
+<ResponseField name="404 Not Found">
+  Returned when no degree plan exists for the specified major
+</ResponseField>
+
+<ResponseField name="500 Internal Server Error">
+  Returned when an unexpected error occurs during processing
+</ResponseField>

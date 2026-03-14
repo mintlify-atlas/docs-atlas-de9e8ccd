@@ -1,0 +1,128 @@
+---
+title: Introduction
+description: AI-powered course planning for Texas A&M Computer Science students
+---
+
+# Welcome to Sift
+
+Sift is an intelligent course planning platform designed exclusively for Texas A&M University Computer Science students. It combines real grade distributions, professor ratings, prerequisite chains, and your academic history to generate personalized course recommendations tailored to your goals.
+
+## The Problem
+
+Planning your semester at Texas A&M CS shouldn't feel like solving a puzzle. You need to:
+
+- **Navigate complex prerequisites** — Understanding which courses you're eligible for requires tracing through chains of dependencies
+- **Balance difficulty and GPA** — Some semesters you need easier courses; other times you want the challenge
+- **Find the right professors** — Not all sections are equal. Professor quality dramatically impacts your learning experience
+- **Track degree requirements** — CS, CE, and related majors have intricate requirements spread across core, electives, labs, and math
+- **Time your courses correctly** — Many upper-level courses are only offered once per year
+
+Traditional tools like Howdy and degree audit systems show you *what* you need, but not *when* or *with whom* you should take it.
+
+## How Sift Solves This
+
+Sift analyzes six key factors to rank every course you're eligible to take:
+
+<CardGroup cols={2}>
+  <Card title="Grade Distributions" icon="chart-line">
+    Historical A-rates and average GPAs from [Anex](https://anex.us) for every course-professor combination
+  </Card>
+  <Card title="Professor Ratings" icon="star">
+    RateMyProfessors scores including overall rating, difficulty, and "would take again" percentage
+  </Card>
+  <Card title="Prerequisite Validation" icon="check-circle">
+    Automatic filtering based on completed and in-progress courses, including equivalent course handling
+  </Card>
+  <Card title="Degree Requirements" icon="graduation-cap">
+    Core courses prioritized over electives, with tracking for labs, math, science, and capstone requirements
+  </Card>
+  <Card title="Schedule Preferences" icon="clock">
+    Match courses to your preferred time blocks (morning, afternoon, evening)
+  </Card>
+  <Card title="Semester Availability" icon="calendar">
+    Only shows courses offered in your target semester (Fall/Spring/Summer)
+  </Card>
+</CardGroup>
+
+## Key Features
+
+### Upload Your Transcript
+
+Drop your official TAMU transcript PDF and Sift will automatically extract your completed courses using Claude AI. No manual entry required.
+
+```typescript
+// Powered by Anthropic's Claude Haiku for fast, accurate parsing
+const transcript = await parseTranscript(pdfFile);
+// Returns: [{ code: "CSCE 121", name: "Intro to Program Design", credits: 4, grade: "A" }, ...]
+```
+
+### Personalized Scoring
+
+Every student has different priorities. Adjust the weight of each factor in real-time:
+
+<Steps>
+  <Step title="Set Your Priorities">
+    Use sliders to control how much each factor matters to you. Prioritizing GPA? Crank up the grade distribution weight. Need to finish core requirements? Boost requirement priority.
+  </Step>
+  <Step title="See Live Updates">
+    Recommendations re-rank instantly as you adjust weights. No page reload needed.
+  </Step>
+  <Step title="Understand the Why">
+    Each course shows its score breakdown and reasoning (e.g., "avg GPA 3.45 (73% A rate) · Dr. Smith: 4.2/5 RMP · core requirement").
+  </Step>
+</Steps>
+
+### Smart Prerequisite Handling
+
+Sift understands:
+- **OR prerequisites**: CSCE 221 requires (CSCE 121 OR CSCE 206)
+- **AND prerequisites**: ECEN 350 requires PHYS 206 AND MATH 251
+- **In-progress courses**: Taking CSCE 221 this semester? Sift knows you can take CSCE 310 next semester
+- **Equivalent courses**: MATH 151 and MATH 171 satisfy the same requirement
+
+### Degree Progress Tracking
+
+See exactly where you stand:
+- Total credits completed vs. required
+- Progress breakdown by category (core, electives, labs, math/science)
+- Remaining courses in each requirement group
+- Automatic calculation of in-progress credit hours
+
+## Who Is This For?
+
+<CardGroup cols={3}>
+  <Card title="CS/CE Undergrads" icon="user-graduate">
+    Freshman through senior year — get recommendations aligned with your degree plan and catalog year
+  </Card>
+  <Card title="Transfer Students" icon="exchange-alt">
+    Easily map your transfer credits and see what's left to complete your degree
+  </Card>
+  <Card title="Course Shoppers" icon="search">
+    Exploring electives or trying to optimize your GPA? Compare all your options in one place
+  </Card>
+</CardGroup>
+
+## Technology Stack
+
+Sift is built with modern web technologies for speed and reliability:
+
+- **Frontend**: Next.js 16, TypeScript, Tailwind CSS, TanStack Query
+- **Backend**: Express.js with TypeScript, Clerk authentication
+- **Database**: Supabase (PostgreSQL)
+- **AI**: Claude Haiku for transcript parsing
+- **Data**: Anex grade distributions, RateMyProfessors ratings
+
+<Note>
+**Privacy First**: Your transcript data never leaves the server. Course information is stored securely in your Supabase user profile, accessible only to you.
+</Note>
+
+## What's Next?
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get your first personalized recommendations in under 5 minutes
+  </Card>
+  <Card title="Developer Setup" icon="code" href="/setup">
+    Run Sift locally and contribute to the project
+  </Card>
+</CardGroup>

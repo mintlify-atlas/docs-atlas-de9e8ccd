@@ -1,97 +1,124 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Sift - AI-Powered Course Planning"
+description: "Smart course planning for Texas A&M CS students combining grade distributions, professor ratings, and transcript analysis."
 ---
 
-## Setting up
+<div style={{
+  background: 'linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 100%)',
+  borderRadius: '8px',
+  padding: '48px 32px',
+  marginBottom: '32px',
+  border: '1px solid #2c2c2c'
+}}>
+  <h1 style={{
+    fontSize: '48px',
+    fontWeight: '700',
+    color: '#e6e6e6',
+    marginBottom: '16px',
+    lineHeight: '1.2'
+  }}>
+    Plan Your CS Journey with Confidence
+  </h1>
+  <p style={{
+    fontSize: '20px',
+    color: '#b3b3b3',
+    marginBottom: '32px',
+    maxWidth: '700px'
+  }}>
+    Sift combines AI-powered transcript parsing, grade distributions, professor ratings, and prerequisite validation to deliver personalized course recommendations tailored to your academic goals.
+  </p>
+  <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+    <a href="/quickstart" style={{
+      background: '#2ea44f',
+      color: '#ffffff',
+      padding: '12px 24px',
+      borderRadius: '4px',
+      textDecoration: 'none',
+      fontWeight: '600',
+      fontSize: '16px'
+    }}>
+      Get Started
+    </a>
+    <a href="/features/recommendations" style={{
+      background: '#2f3336',
+      color: '#c9d1d9',
+      padding: '12px 24px',
+      borderRadius: '4px',
+      textDecoration: 'none',
+      fontWeight: '600',
+      fontSize: '16px'
+    }}>
+      Explore Features
+    </a>
+  </div>
+</div>
 
-Get your documentation site up and running in minutes.
+## Key Features
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="AI Transcript Parsing" icon="file-pdf" href="/features/transcript-parsing">
+    Upload your transcript PDF and let Claude AI automatically extract your completed courses and grades.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Smart Recommendations" icon="sparkles" href="/features/recommendations">
+    Get personalized course suggestions based on your progress, preferences, and custom scoring weights.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Grade Distributions" icon="chart-line" href="/features/course-search">
+    Access real Anex grade data showing average GPAs and A-rate percentages by professor.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Professor Ratings" icon="star" href="/api/professors">
+    Integrated RateMyProfessors data helps you choose the best instructors for your learning style.
   </Card>
-</Columns>
+  <Card title="Degree Progress Tracking" icon="graduation-cap" href="/features/degree-progress">
+    Visualize your progress toward graduation with automatic requirement validation.
+  </Card>
+  <Card title="Prerequisite Validation" icon="link" href="/features/recommendations">
+    Automatically filters courses to show only those you're eligible to take based on completed prerequisites.
+  </Card>
+</CardGroup>
 
-## Create beautiful pages
+## Quick Links
 
-Everything you need to create world-class documentation.
+<CardGroup cols={3}>
+  <Card title="Quickstart Guide" icon="rocket" href="/quickstart">
+    Set up your account and get personalized recommendations in under 5 minutes.
+  </Card>
+  <Card title="Upload Transcripts" icon="upload" href="/guides/uploading-transcripts">
+    Learn how to parse your transcript and import your course history.
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/introduction">
+    Integrate Sift's recommendation engine into your own applications.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## How It Works
 
-## Need inspiration?
+<Steps>
+  <Step title="Connect Your Account">
+    Sign in with Clerk authentication to create your personalized profile.
+  </Step>
+  <Step title="Import Your Progress">
+    Upload your transcript PDF or manually enter completed courses to establish your baseline.
+  </Step>
+  <Step title="Customize Preferences">
+    Adjust scoring weights for GPA expectations, professor quality, difficulty level, and requirement priority.
+  </Step>
+  <Step title="Get Recommendations">
+    View ranked course suggestions filtered by semester availability, prerequisites, and degree requirements.
+  </Step>
+  <Step title="Plan Your Semester">
+    Build your schedule with real-time degree progress tracking and schedule conflict detection.
+  </Step>
+</Steps>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+## Built for Texas A&M CS Students
+
+Sift is purpose-built for Computer Science students at Texas A&M University, with:
+
+- **Real CSCE course data** from Anex grade distributions
+- **TAMU professor ratings** integrated from RateMyProfessors
+- **Degree plan validation** based on official CS curriculum requirements
+- **Semester-aware filtering** showing Fall/Spring/Summer availability
+
+<Note>
+Sift is an independent student project and is not officially affiliated with Texas A&M University or the Department of Computer Science & Engineering.
+</Note>

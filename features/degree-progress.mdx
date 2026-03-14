@@ -1,0 +1,343 @@
+---
+title: Degree Progress Tracking
+description: Visual progress tracking for CS degree requirements with credit calculations and course equivalencies
+---
+
+## Overview
+
+The Degree Progress tracker shows your completion status across all categories of your Computer Science degree plan. It calculates how many credits you've completed, tracks in-progress courses, and displays remaining requirements in an intuitive visual format.
+
+## How It Works
+
+<Steps>
+  <Step title="Load Degree Plan">
+    Sift fetches the latest CS degree plan from the database, which includes all requirement categories, course lists, credit requirements, and equivalency mappings.
+  </Step>
+  
+  <Step title="Match Completed Courses">
+    Your completed and in-progress courses are matched against each requirement category. Equivalencies are automatically applied (e.g., MATH 171 satisfies MATH 151).
+  </Step>
+  
+  <Step title="Calculate Credits">
+    For each category, Sift calculates:
+    - Credits completed
+    - Credits in progress
+    - Credits remaining
+    - Whether the requirement is fully satisfied
+  </Step>
+  
+  <Step title="Display Progress">
+    The UI shows an overall progress percentage plus detailed breakdowns for each requirement category with color-coded progress bars.
+  </Step>
+</Steps>
+
+## Requirement Categories
+
+The CS degree plan is organized into several major categories:
+
+### Core Requirements
+
+<Card title="CS Core" icon="code">
+  Foundational CSCE courses required for all CS majors:
+  - CSCE 121: Program Design and Concepts
+  - CSCE 221: Data Structures
+  - CSCE 310: Database Systems
+  - CSCE 312: Computer Organization
+  - CSCE 313: Operating Systems
+  - CSCE 314: Programming Languages
+  - And more...
+</Card>
+
+### Directed Electives
+
+<Accordion title="Systems Track">
+  Electives focused on low-level systems, networks, and hardware:
+  - CSCE 313: Operating Systems
+  - CSCE 463: Networks
+  - CSCE 435: Parallel Computing
+  
+  **Credits needed**: Choose 9 credits from the list
+</Accordion>
+
+<Accordion title="Software Engineering Track">
+  Electives focused on software design, testing, and development:
+  - CSCE 315: Programming Studio
+  - CSCE 431: Software Engineering
+  - CSCE 482: Senior Capstone
+  
+  **Credits needed**: Choose 9 credits from the list
+</Accordion>
+
+<Accordion title="Intelligence Track">
+  Electives focused on AI, machine learning, and data science:
+  - CSCE 421: Machine Learning
+  - CSCE 438: Distributed Systems
+  - CSCE 420: Artificial Intelligence
+  
+  **Credits needed**: Choose 9 credits from the list
+</Accordion>
+
+### Supporting Courses
+
+| Category | Examples | Credits |
+|----------|----------|--------|
+| **Mathematics** | MATH 151, MATH 152, MATH 304 | 12 |
+| **Statistics** | STAT 211 or STAT 302 | 3 |
+| **Science** | PHYS 206, CHEM 107, BIOL 111 | 8 |
+| **Engineering** | ENGR 102, ENGR 216 | 3 |
+
+### University Core Curriculum
+
+| Category | Credits |
+|----------|--------|
+| English | 6 |
+| Communications | 3 |
+| American History | 6 |
+| Government | 6 |
+| Creative Arts | 3 |
+| Social & Behavioral Sciences | 3 |
+| Language, Philosophy & Culture | 3 |
+
+<Note>
+  Core curriculum courses vary by student and catalog year. Sift uses the most common requirements, but you should verify with your advisor.
+</Note>
+
+## Visual Progress Indicators
+
+### Overall Progress Bar
+
+At the top of the Degree Plan page, you'll see a large progress bar showing:
+
+- **Progress percentage**: 0-100%, calculated as `(completed_credits / total_credits) × 100`
+- **Completed credits**: Green portion of the bar
+- **In-progress credits**: Semi-transparent amber overlay
+- **Remaining credits**: Gray (empty) portion
+
+Example:
+```
+74%
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+█████████████████████████████████▓▓▓▓░░░░░░
+      90 cr completed · 12 cr in progress · 26 cr remaining
+```
+
+<Tip>
+  In-progress courses are shown as a lighter overlay so you can visualize your projected completion after the current semester.
+</Tip>
+
+### Category Progress Bars
+
+Each requirement category has its own mini progress bar:
+
+- **Color-coded** based on category type (CS Core = amber, Math = blue, etc.)
+- **Completed courses** shown as small badges below the bar
+- **In-progress courses** shown in amber badges
+- **Remaining courses** listed when applicable
+
+<Card title="Example: Mathematics" icon="calculator">
+  ```
+  Mathematics              9/12 cr
+  ██████████████░░░░░░░░░
+  
+  Completed:
+  [MATH 151] [MATH 152] [MATH 304]
+  
+  Remaining:
+  choose 3 more credits
+  ```
+</Card>
+
+## Credit Calculations
+
+### Standard Credits
+
+Most courses are worth 3 credits, but some have different values:
+
+| Course | Credits |
+|--------|--------|
+| CSCE 121 | 4 |
+| CSCE 221 | 4 |
+| ENGR 102 | 2 |
+| Lab courses | 1 |
+
+### Pick-Type Requirements
+
+Some categories allow you to "pick" courses from a list to meet a credit threshold:
+
+<Accordion title="CSCE Tracked Electives">
+  - **Credits needed**: 9
+  - **Selection rule**: Pick any combination from the list
+  - **Example**: You could take CSCE 411 (4 cr) + CSCE 421 (3 cr) + CSCE 435 (3 cr) = 10 credits
+  
+  The system calculates: `credits_completed = 10`, `credits_needed = 9` → **Satisfied**
+</Accordion>
+
+<Info>
+  Once a pick-type requirement is satisfied, remaining courses in that category are no longer shown in recommendations.
+</Info>
+
+### All-Type Requirements
+
+Other categories require you to take every course listed:
+
+<Accordion title="CS Core">
+  - **Selection rule**: All courses required
+  - **Example**: You must take CSCE 121, 221, 310, 312, 313, 314, etc.
+  
+  Progress is shown as: `courses_completed / total_courses`
+</Accordion>
+
+## Course Equivalencies
+
+The degree plan includes equivalency mappings for courses that satisfy the same requirement:
+
+### Math Equivalencies
+
+| Canonical | Equivalents |
+|-----------|-------------|
+| MATH 151 | MATH 171 (Calculus I for Engineers) |
+| MATH 152 | MATH 172 (Calculus II for Engineers) |
+
+### Statistics Equivalencies
+
+| Canonical | Equivalents |
+|-----------|-------------|
+| STAT 211 | STAT 302, STAT 303 |
+
+<Note>
+  If you've taken MATH 171, it will show up as "MATH 171" in the Mathematics category with a tooltip saying "Satisfied by MATH 171".
+</Note>
+
+### How Equivalencies Work
+
+When calculating progress:
+
+1. **Direct match**: If you've completed "CSCE 121", it satisfies "CSCE 121"
+2. **Equivalent match**: If you've completed "MATH 171", it satisfies "MATH 151"
+3. **Bidirectional**: If the degree plan expects "MATH 171" but you took "MATH 151", it still counts
+
+Source: `server/src/routes/degree-plan.ts` and `client/src/components/degree-progress.tsx`
+
+## In-Progress Courses
+
+Courses you're currently taking are tracked separately and shown in the progress UI:
+
+- **Light amber badges** for in-progress courses
+- **Semi-transparent overlay** on progress bars
+- **Counted toward prerequisites** for next semester's recommendations
+- **Not counted as fully completed** until you mark them as done
+
+<Tip>
+  After each semester, go to **Edit Courses** and move your in-progress courses to the completed list.
+</Tip>
+
+## Category Color Coding
+
+Progress bars use distinct colors for each category:
+
+| Category | Color |
+|----------|-------|
+| CS Core | Amber |
+| CSCE Electives | Green |
+| Mathematics | Blue |
+| Statistics | Purple |
+| Science | Teal |
+| Engineering | Blue |
+| Core Curriculum | Purple |
+| General Electives | Gray |
+
+This makes it easy to quickly identify which areas need attention.
+
+## Completion Badges
+
+Categories that are fully satisfied show a green **Complete** badge:
+
+```
+CS Core                                    ✓ Complete
+12/12 cr
+██████████████████████████████████████████
+
+Completed:
+[CSCE 121] [CSCE 221] [CSCE 310] [CSCE 312]
+```
+
+<Info>
+  A category is considered complete when `credits_completed >= credits_needed` for pick-type requirements, or when all courses are completed for all-type requirements.
+</Info>
+
+## Degree Progress API
+
+The progress data is fetched from `GET /api/degree-plan/remaining`:
+
+```typescript
+{
+  remaining: RemainingRequirement[],
+  total_credits_required: 128,
+  total_credits_completed: 90,
+  total_credits_in_progress: 12,
+  progress_pct: 70
+}
+```
+
+Each `RemainingRequirement` includes:
+
+- `category`: "CS Core", "Mathematics", etc.
+- `type`: "core", "elective", "math", etc.
+- `selection_rule`: "all" or "pick"
+- `credits_needed`: Total credits required
+- `credits_completed`: Credits you've finished
+- `credits_in_progress`: Credits you're currently taking
+- `courses`: List of course codes in this category
+- `completed_courses`: Courses you've finished
+- `in_progress_courses`: Courses you're taking
+- `remaining_courses`: Courses you still need
+- `is_satisfied`: Boolean indicating completion
+- `equivalent_matches`: Map of course → equivalent
+
+Source: `server/src/routes/degree-plan.ts`
+
+## Updating Your Progress
+
+<Steps>
+  <Step title="Add Completed Courses">
+    Click **Edit Courses** in the sidebar or upload your transcript to populate your completed courses list.
+  </Step>
+  
+  <Step title="Mark In-Progress Courses">
+    Use the **Edit Courses** modal to add courses you're currently enrolled in to the "In Progress" section.
+  </Step>
+  
+  <Step title="Review Progress">
+    Navigate to the **Degree Plan** page (`/plan`) to see your updated progress across all categories.
+  </Step>
+  
+  <Step title="Update Each Semester">
+    After completing a semester, move in-progress courses to completed and add your new enrollments.
+  </Step>
+</Steps>
+
+<Tip>
+  Keep your progress up-to-date each semester to get the most accurate course recommendations.
+</Tip>
+
+## Empty State
+
+If you haven't uploaded a transcript or added any courses yet, you'll see:
+
+```
+No degree requirements found
+
+Upload your transcript or add completed courses from the 
+dashboard to see your degree progress.
+```
+
+## Related Features
+
+<CardGroup cols={2}>
+  <Card title="Transcript Parsing" icon="file-pdf" href="/features/transcript-parsing">
+    Automatically populate completed courses by uploading your transcript
+  </Card>
+  <Card title="Course Recommendations" icon="sparkles" href="/features/recommendations">
+    Get personalized recommendations based on your remaining requirements
+  </Card>
+</CardGroup>

@@ -1,0 +1,184 @@
+---
+title: 'Recommendations API'
+description: 'Get AI-powered personalized course recommendations'
+---
+
+## Get Recommendations
+
+<CodeGroup>
+```bash cURL
+curl -X POST "https://api.sift.app/api/recommendations" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "major": "CS",
+    "completed_courses": ["CSCE 121", "MATH 151"],
+    "in_progress_courses": ["CSCE 221"],
+    "preferences": {
+      "weight_gpa": 0.3,
+      "weight_professor": 0.25
+    },
+    "semester": "Fall 2026"
+  }'
+```
+</CodeGroup>
+
+Generate personalized course recommendations based on degree progress, prerequisites, and user preferences.
+
+### Request Body
+
+<ParamField body="major" type="string">
+  Major code (e.g., "CS", "CPEN"). Maximum 10 characters. Defaults to "CS" if not provided.
+</ParamField>
+
+<ParamField body="completed_courses" type="string[]">
+  Array of completed course codes (e.g., ["CSCE 121", "MATH 151"]). Maximum 200 courses, each up to 20 characters. Defaults to empty array.
+</ParamField>
+
+<ParamField body="in_progress_courses" type="string[]">
+  Array of in-progress course codes. These satisfy prerequisites for next semester. Maximum 50 courses. Defaults to empty array.
+</ParamField>
+
+<ParamField body="preferences" type="object">
+  User preference weights (0-1). Merged with defaults if not fully specified.
+  
+  <Expandable title="preference fields">
+    <ParamField body="weight_gpa" type="number">
+      Weight for average GPA (default: 0.25)
+    </ParamField>
+    
+    <ParamField body="weight_professor" type="number">
+      Weight for professor rating (default: 0.20)
+    </ParamField>
+    
+    <ParamField body="weight_would_take_again" type="number">
+      Weight for "would take again" percentage (default: 0.15)
+    </ParamField>
+    
+    <ParamField body="weight_difficulty" type="number">
+      Weight for difficulty (lower is better, default: 0.15)
+    </ParamField>
+    
+    <ParamField body="weight_requirement" type="number">
+      Bonus for core requirements (default: 0.15)
+    </ParamField>
+    
+    <ParamField body="weight_schedule" type="number">
+      Weight for schedule fit (default: 0.10)
+    </ParamField>
+    
+    <ParamField body="min_credits" type="number">
+      Minimum credit hours per semester (default: 12)
+    </ParamField>
+    
+    <ParamField body="max_credits" type="number">
+      Maximum credit hours per semester (default: 18)
+    </ParamField>
+    
+    <ParamField body="preferred_times" type="string[]">
+      Preferred time slots: ["morning", "afternoon", "evening"] (default: ["morning", "afternoon"])
+    </ParamField>
+    
+    <ParamField body="excluded_courses" type="string[]">
+      Course codes to exclude from recommendations (default: [])
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="semester" type="string">
+  Target semester (e.g., "Fall 2026", "Spring 2027"). Maximum 20 characters. Defaults to "Fall 2026".
+</ParamField>
+
+### Response
+
+<ResponseField name="data" type="ScoredCourse[]">
+  Array of recommended courses ranked by score, with each course paired with the best professor option.
+  
+  <Expandable title="ScoredCourse object">
+    <ResponseField name="course" type="Course">
+      Full course object (see Courses API)
+    </ResponseField>
+    
+    <ResponseField name="professor" type="Professor | null">
+      Recommended professor for this course, if available
+    </ResponseField>
+    
+    <ResponseField name="grade_distribution" type="GradeDistribution | null">
+      Grade distribution for this course with the recommended professor
+    </ResponseField>
+    
+    <ResponseField name="section" type="Section | null">
+      Section information for the target semester, if available
+    </ResponseField>
+    
+    <ResponseField name="score" type="number">
+      Overall recommendation score (0-100+)
+    </ResponseField>
+    
+    <ResponseField name="breakdown" type="ScoreBreakdown">
+      Detailed breakdown of how the score was calculated
+      
+      <Expandable title="breakdown fields">
+        <ResponseField name="gpa_score" type="number">
+          Score contribution from average GPA
+        </ResponseField>
+        
+        <ResponseField name="professor_score" type="number">
+          Score contribution from professor rating
+        </ResponseField>
+        
+        <ResponseField name="would_take_again_score" type="number">
+          Score contribution from "would take again" metric
+        </ResponseField>
+        
+        <ResponseField name="difficulty_penalty" type="number">
+          Penalty from difficulty (negative number)
+        </ResponseField>
+        
+        <ResponseField name="requirement_bonus" type="number">
+          Bonus for satisfying degree requirements
+        </ResponseField>
+        
+        <ResponseField name="schedule_fit" type="number">
+          Score for schedule compatibility
+        </ResponseField>
+        
+        <ResponseField name="total" type="number">
+          Final total score
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="reasoning" type="string">
+      Human-readable explanation of the recommendation
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="error" type="string | null">
+  Error message if the request failed, null otherwise
+</ResponseField>
+
+### Algorithm Details
+
+The recommendation engine:
+
+1. Fetches the degree plan for the specified major
+2. Computes remaining requirements, accounting for course equivalents
+3. Filters courses by:
+   - Not completed or in-progress
+   - Prerequisites satisfied (in-progress courses count)
+   - Offered in target semester
+   - Not in excluded list
+4. Retrieves grade distributions and sections for eligible courses
+5. Scores each (course, professor) pair using weighted preferences
+6. Ranks results by total score
+
+### Error Responses
+
+<ResponseField name="400 Bad Request">
+  Returned when the request body fails validation (invalid types, exceeds limits, etc.)
+</ResponseField>
+
+<ResponseField name="500 Internal Server Error">
+  Returned when an unexpected error occurs during processing
+</ResponseField>
