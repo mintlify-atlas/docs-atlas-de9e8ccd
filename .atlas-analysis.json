@@ -1,0 +1,86 @@
+{
+  "projectType": "saas",
+  "projectName": "Sift",
+  "projectDescription": "AI-powered course planning platform for Texas A&M CS students combining grade distributions, professor ratings, and transcript analysis.",
+  "theme": "almond",
+  "primaryColor": "#39be82",
+  "lightColor": "#327c5c",
+  "darkColor": "#1b1c1c",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "setup"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/recommendations",
+              "features/transcript-parsing",
+              "features/degree-progress",
+              "features/course-search"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/uploading-transcripts",
+              "guides/customizing-preferences",
+              "guides/planning-semesters"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/introduction",
+              "api/authentication"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/courses",
+              "api/recommendations",
+              "api/professors",
+              "api/degree-plan",
+              "api/transcript",
+              "api/user"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "AI-powered transcript parsing with Claude API",
+    "Personalized course recommendations with customizable scoring weights",
+    "Real-time grade distribution analysis from Anex",
+    "RateMyProfessors integration for instructor insights",
+    "Automatic prerequisite chain validation",
+    "Interactive degree progress tracking",
+    "Semester-based planning with schedule conflict detection"
+  ],
+  "publicApiSurface": [
+    "GET /api/courses - List courses with filters",
+    "GET /api/courses/:id - Get course details with sections and grades",
+    "POST /api/recommendations - Get personalized course recommendations",
+    "GET /api/professors/:id - Get professor details and ratings",
+    "GET /api/degree-plan - Get degree requirements",
+    "POST /api/degree-plan/remaining - Calculate remaining requirements",
+    "POST /api/transcript/parse - Parse PDF transcript with AI",
+    "GET /api/user/profile - Get user profile and preferences",
+    "PATCH /api/user/profile - Update user profile"
+  ]
+}
